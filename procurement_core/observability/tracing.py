@@ -26,6 +26,7 @@ def record(
     from_cache: bool,
     error_code: str | None = None,
     model_answered: str | None = None,
+    models_skipped: list[str] | None = None,
 ) -> None:
     """Append one step. Must never log keys or document text."""
     line = {
@@ -38,6 +39,7 @@ def record(
         "from_cache": from_cache,
         "error_code": error_code,
         "model_answered": model_answered,
+        "models_skipped": models_skipped or [],  # no key for that provider
     }
     folder = get_settings().traces_dir
     name = re.sub(r"[^\w-]", "_", run_id)  # a run ID must not choose the folder

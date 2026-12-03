@@ -45,6 +45,7 @@ def make(monkeypatch, tmp_path):
         }
         settings = Settings(_env_file=None, **options)
         monkeypatch.setattr(tracing, "get_settings", lambda: settings)
+        monkeypatch.delenv("GROQ_API_KEY", raising=False)
         seen, sleeps, clock = [], [], [1000.0]
         steps = iter(script)
 
@@ -217,9 +218,52 @@ def test_limits_cap_all_models_together(make):
     assert "PER_DAY" in ask(t).error.message and len(t.seen) == 1
 
 
-def test_fallback_needs_its_own_key_and_never_gets_anothers_endpoint(make):
-    t = make([], llm_fallback_models="other/b", llm_api_base="https://example.test")
-    assert "other/b" in ask(t).error.message and not t.seen
+def test_each_provider_gets_only_its_own_key_and_endpoint(make, monkeypatch):
+    monkeypatch.setattr(module, "env_key", lambda p: "groq-key" if p == "groq" else None)
+    t = make(
+        [overloaded(), '{"n": 1}'],
+        llm_fallback_models="other/x,groq/b",
+        llm_api_key="general-key",
+        llm_api_base="https://example.test",
+    )
+    assert ask(t).value.n == 1
+    assert [(c["model"], c["api_key"], c["api_base"]) for c in t.seen] == [
+        ("gemini/test", "secret-key", "https://example.test"),
+        ("groq/b", "groq-key", None),
+    ]
+    assert trace(t)[0]["models_skipped"] == ["other/x"]
+
+
+def test_general_key_is_for_the_main_provider(make, monkeypatch):
+    monkeypatch.setattr(module, "env_key", lambda p: None)
+    t = make(['{"n": 1}'], llm_model="acme/a", llm_api_key="general-key")
+    ask(t)
+    assert t.seen[0]["api_key"] == "general-key"
+
+
+def test_env_key_name(monkeypatch):
+    monkeypatch.setenv("SOME_PROVIDER_API_KEY", "k")
+    assert module.env_key("some-provider") == "k"
+
+
+def test_model_without_native_schema(make, monkeypatch):
+    monkeypatch.setattr(module, "env_key", lambda p: "groq-key")
+    wrapped = '<think>{maybe}</think>Here you go:\n```json\n{"n": 2}\n```'
+    t = make([overloaded(), '{"n": "x"}', wrapped], llm_fallback_models="groq/b")
+    monkeypatch.setattr(litellm, "supports_response_schema", lambda model: "groq" not in model)
+    result = ask(t)
+    assert result.value.n == 2 and result.requests_used == 3
+    assert all("response_format" not in c for c in t.seen[1:])
+    assert all('"properties"' in c["messages"][0]["content"] for c in t.seen[1:])
+
+
+def test_refused_native_schema_moves_to_the_prompt(make):
+    def refused(text):
+        return litellm.BadRequestError(message=text, model="m", llm_provider="groq")
+
+    t = make([refused("response_format not supported"), '{"n": 1}'])
+    assert ask(t).value.n == 1 and "response_format" not in t.seen[1]
+    assert ask(make([refused("too long")]), "other").error.code is ErrorCode.INVALID_INPUT
 
 
 def test_fallback_list_comes_from_the_environment(monkeypatch):

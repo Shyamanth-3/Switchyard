@@ -15,6 +15,7 @@ from pathlib import Path
 from threading import Lock
 from typing import Any, Generic, TypeVar
 
+from dotenv import dotenv_values
 from pydantic import BaseModel, ValidationError, ValidationInfo, model_validator
 
 from procurement_core.config import Settings, get_settings
@@ -97,6 +98,12 @@ class _RequestLog:
         temp.replace(self.path)
 
 
+def env_key(provider: str) -> str | None:
+    """Read a provider's key from the environment, or from the same .env file as the settings."""
+    name = re.sub(r"\W", "_", provider).upper() + "_API_KEY"
+    return os.environ.get(name) or dotenv_values(Settings.model_config["env_file"]).get(name)
+
+
 class LLMClient:
     """The model comes only from the LLM_MODEL setting."""
 
@@ -140,6 +147,7 @@ class LLMClient:
             from_cache,
             error,
             model_answered=answered,
+            models_skipped=call.skipped,
         )
         return result
 
@@ -194,6 +202,8 @@ class _Call:
         )
         self.model = self.settings.llm_model
         self.tried: list[str] = []
+        self.skipped: list[str] = []
+        self.no_schema: set[str] = set()  # models that refused native structured output
         self.requests = self.input_tokens = self.output_tokens = 0
         self.cost: float | None = 0.0
         self.started = time.monotonic()
@@ -215,9 +225,10 @@ class _Call:
         s = self.settings
         if not s.llm_model:
             return self.fail(ErrorCode.INVALID_INPUT, "LLM_MODEL is not set")
-        for model in self.models:
-            if self.key(model) is None and self.api_base(model) is None:
-                return self.fail(ErrorCode.INVALID_INPUT, f"no API key is set for {model}")
+        self.skipped = [m for m in self.models if not self.key(m) and not self.api_base(m)]
+        if s.llm_model in self.skipped:
+            return self.fail(ErrorCode.INVALID_INPUT, f"no API key is set for {s.llm_model}")
+        self.models = [m for m in self.models if m not in self.skipped]
 
         self.schema_json = self.schema.model_json_schema()
         for model in self.models if s.llm_cache_enabled else []:
@@ -259,7 +270,10 @@ class _Call:
         )
 
     def parse(self, text: str) -> BaseModel:
-        text = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", text)
+        """Accept JSON wrapped in reasoning, prose or a code fence; Pydantic still decides."""
+        text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
+        start, end = text.find("{"), text.rfind("}")
+        text = text[start : end + 1] if 0 <= start < end else text
         return self.schema.model_validate_json(text, context=self.context)
 
     @staticmethod
@@ -269,9 +283,20 @@ class _Call:
         temp.write_text(text, encoding="utf-8")
         temp.replace(path)
 
-    def key(self, model: str):
+    def key(self, model: str) -> str | None:
+        """Return this provider's own key, under LiteLLM's standard name (GROQ_API_KEY...).
+
+        LLM_API_KEY belongs to the main model's provider only.
+        """
         s = self.settings
-        return s.gemini_api_key if model.startswith("gemini/") else s.llm_api_key
+        provider = model.partition("/")[0]
+        if provider == "gemini":
+            return s.gemini_api_key.get_secret_value() if s.gemini_api_key else None
+        if own := env_key(provider):
+            return own
+        if provider == s.llm_model.partition("/")[0] and s.llm_api_key:
+            return s.llm_api_key.get_secret_value()
+        return None
 
     def api_base(self, model: str) -> str | None:
         """LLM_API_BASE belongs to the main model's provider, so no other provider gets it."""
@@ -284,16 +309,15 @@ class _Call:
         return self.settings.llm_cache_dir / f"{digest}.json"
 
     def options(self, litellm, model: str, messages: list[dict]) -> dict:
-        key = self.key(model)
         options = {
             "model": model,
             "messages": messages,
-            "api_key": key.get_secret_value() if key else None,
+            "api_key": self.key(model),
             "api_base": self.api_base(model),
             "timeout": self.settings.llm_timeout_seconds,
             "num_retries": 0,  # retries are counted and limited here
         }
-        if litellm.supports_response_schema(model=model):
+        if model not in self.no_schema and litellm.supports_response_schema(model=model):
             options["response_format"] = {
                 "type": "json_schema",
                 "json_schema": {"name": "output", "schema": self.schema_json},
@@ -352,6 +376,12 @@ class _Call:
         ) as e:
             message = f"{model} unavailable ({type(e).__name__})"
             return _Outage(ErrorCode.LLM_UNAVAILABLE, message, True)
+        except litellm.BadRequestError as e:
+            refused_schema = re.search(r"response_format|json|schema", str(e), re.I)
+            if refused_schema and model not in self.no_schema:
+                self.no_schema.add(model)  # ask again with the schema in the prompt
+                return self.send(litellm, model, messages)
+            return self.fail(ErrorCode.INVALID_INPUT, f"{model} rejected the request")
         except Exception as e:  # bad key, unknown model, rejected request
             return self.fail(
                 ErrorCode.INVALID_INPUT, f"{model} rejected the request ({type(e).__name__})"
