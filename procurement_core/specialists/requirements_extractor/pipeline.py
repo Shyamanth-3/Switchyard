@@ -14,7 +14,6 @@ import pint
 from pydantic import BaseModel, Field
 
 from procurement_core.evidence.verify import quote_exists, verify_evidence
-from procurement_core.ingest.normalize import normalize_text
 from procurement_core.llm import client as llm_client
 from procurement_core.llm.client import LLMClient
 from procurement_core.observability.tracing import new_trace_id
@@ -33,6 +32,7 @@ from procurement_core.schemas.common import (
 from procurement_core.schemas.documents import DocumentRecord, ParsedDocument
 from procurement_core.schemas.requirements import (
     Comparator,
+    InheritedBasis,
     MeasurementBasis,
     Requirement,
     RequirementKind,
@@ -44,6 +44,7 @@ from procurement_core.specialists.requirements_extractor.sections import (
     Line,
     Unit,
     document_name,
+    flat,
     split_units,
 )
 
@@ -141,7 +142,15 @@ def extract_requirements(
         for item in batch.response.value.items:
             unit = text_units[item.id]
             found += _from_unit(
-                record, document, unit, item.id, item.results, used, warnings, rules
+                record,
+                document,
+                unit,
+                [u for u in units if u.section == unit.section and not u.sd],
+                item.id,
+                item.results,
+                used,
+                warnings,
+                rules,
             )
     if failures and len(failures) == len(responses):
         return failures[0]
@@ -175,11 +184,11 @@ def _position(requirement_id: str, order: dict[str, int]) -> int:
     return order.get(requirement_id, len(order))
 
 
-def _unique(wanted: str, used) -> str:
-    """Keep IDs unique when a spec repeats a paragraph number."""
+def _unique(wanted: str, used, label: str = "repeat") -> str:
+    """Keep IDs unique when a spec repeats a paragraph number or document name."""
     candidate, n = wanted, 2
     while candidate in used:
-        candidate, n = f"{wanted}-repeat{n}", n + 1
+        candidate, n = f"{wanted}-{label}{n}", n + 1
     return candidate
 
 
@@ -204,6 +213,7 @@ def _at(document_id: str, line: Line, quote: str) -> Evidence | None:
         paragraph_ref=line.paragraph if line.page is None else None,
         section_path=line.section_path,
         quote=quote,
+        used_ocr=line.ocr,
     )
 
 
@@ -263,13 +273,22 @@ def _score(**signals: tuple[float, float, str]) -> Confidence:
     return Confidence(score=sum(s.value * s.weight for s in items) / total, signals=items)
 
 
-def _review(unit: Unit, evidence: Evidence, whole: bool, options: list[str], problems: list[str]):
+def _review(
+    unit: Unit,
+    evidence: Evidence,
+    whole: bool,
+    options: list[str],
+    problems: list[str],
+    inherited: list[InheritedBasis] = (),
+):
     """Return confidence and review fields from evidence signals only."""
-    ocr = any(x.ocr for x in unit.lines if x.page == evidence.page)
+    ocr = evidence.used_ocr or any(i.evidence.used_ocr for i in inherited)
     score = _score(
         quote=(1.0 if whole else 0.5, 0.4, "quote found in the spec; half if a page cuts it"),
         fields=(0.0 if problems else 1.0, 0.3, "every value was found in the quote"),
         options=(0.0 if options else 1.0, 0.15, "no bracketed choice is open"),
+        # Lowers the score slightly; it is not a reason for review.
+        basis=(0.5 if inherited else 1.0, 0.1, "the basis is stated with the value"),
         parsing=(0.5 if ocr else 1.0, 0.15, "page text was read directly, not by OCR"),
     ).score
     reasons = list(problems)
@@ -291,7 +310,7 @@ def _submittal(record, document, unit: Unit, used: set[str], warnings) -> Requir
         warnings.append(_warning(record, "Submittal line could not be cited", ids=[unit.base_id]))
         return None
     options = _options(unit, 0, len(unit.text))
-    rid = _unique(unit.base_id, used)
+    rid = _unique(unit.base_id, used, label="")
     used.add(rid)
     return Requirement(
         requirement_id=rid,
@@ -310,6 +329,7 @@ def _from_unit(
     record,
     document,
     unit: Unit,
+    siblings: list[Unit],
     base_id: str,
     results: list[ExtractedRequirement],
     used,
@@ -318,7 +338,7 @@ def _from_unit(
 ) -> list[Requirement]:
     kept = []
     for r in results:
-        quote = normalize_text(r.quote)
+        quote = flat(r.quote)
         start = unit.text.find(quote) if quote else -1
         evidence, whole = _locate(record, document, unit, quote) if start >= 0 else (None, False)
         if evidence is None:
@@ -339,9 +359,11 @@ def _from_unit(
         rid = _unique(base_id if len(kept) == 1 else f"{base_id}-{n}", used)
         used.add(rid)
         options = _options(unit, start, start + len(quote))
+        inherited = []
         fields, problems, rule = _checked(r, quote, unit.text, bool(options))
         if rule:
             rules[rid] = rule
+            inherited = _inherit(record, document, unit, siblings, fields["value"])
         out.append(
             Requirement(
                 requirement_id=rid,
@@ -352,11 +374,58 @@ def _from_unit(
                 or_equal_allowed=bool(re.search(r"\bor (approved )?equal\b", quote, re.I)),
                 unresolved_options=options,
                 evidence=evidence,
+                inherited_basis=inherited,
                 **fields,
-                **_review(unit, evidence, whole, options, problems),
+                **_review(unit, evidence, whole, options, problems, inherited),
             )
         )
     return out
+
+
+# Only a system or rated voltage: a 120 V control voltage is not the basis of a rating.
+_SYSTEM_VOLTAGE = re.compile(
+    r"([0-9]{2,6})Y/[0-9]{2,6}"
+    r"|(?:voltage rating|rated voltage|system voltage|nominal voltage)[^0-9.;]{0,20}([0-9]{2,6})"
+    r"(?= ?(?:V|volts?)(?![A-Za-z]))",
+    re.I,
+)
+_HERTZ = re.compile(r"([0-9]{2,3}) ?(?:Hz|hertz)(?![A-Za-z])", re.I)
+
+
+def _inherit(
+    record, document, unit: Unit, siblings: list[Unit], value: StatedValue | None
+) -> list[InheritedBasis]:
+    """Fill a current rating's voltage and frequency from the same parent paragraph, in place.
+
+    Duration is never inherited: one rating's test time says nothing about another rating.
+    Nothing is inherited when the paragraph gives two different voltages or an open choice.
+    """
+    if value is None or value.basis.voltage_v is not None or not _is_current(value.unit):
+        return []
+    sources = []
+    for other in siblings:
+        for m in _SYSTEM_VOLTAGE.finditer(other.text):
+            sources.append((float(m[1] or m[2]), other))
+    if len({v for v, _ in sources}) != 1 or any("[" in u.text or u.optional for _, u in sources):
+        return []
+    volts, source = sources[0]
+    evidence, _ = _locate(record, document, source, source.text)
+    if evidence is None or not _SYSTEM_VOLTAGE.search(evidence.quote):
+        return []
+    value.basis.voltage_v = volts
+    found = [InheritedBasis(field="voltage_v", evidence=evidence)]
+    hertz = {float(m) for m in _HERTZ.findall(evidence.quote)}
+    if value.basis.frequency_hz is None and len(hertz) == 1:
+        value.basis.frequency_hz = hertz.pop()
+        found.append(InheritedBasis(field="frequency_hz", evidence=evidence))
+    return found
+
+
+def _is_current(unit: str | None) -> bool:
+    try:
+        return bool(unit) and _UNITS.Unit(unit).is_compatible_with("ampere")
+    except Exception:  # pint raises many types on text that is not a unit
+        return False
 
 
 def _same_unit(unit: str, quote: str) -> bool:
@@ -393,7 +462,7 @@ def _checked(r: ExtractedRequirement, quote: str, unit_text: str, open_options: 
     def words(value: str | None, name: str, text: str = quote) -> str | None:
         if not value or not value.strip():
             return None
-        value = normalize_text(value)
+        value = flat(value)
         if re.search(rf"(?<!\w){re.escape(value)}(?!\w)", text, re.I):
             return value
         problems.append(f"{name} '{value}' is not in the quote and was removed")

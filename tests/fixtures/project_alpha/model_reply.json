@@ -1,7 +1,7 @@
 {
  "items": [
   {
-   "id": "1.4-a",
+   "id": "1.4",
    "results": [
     {
      "quote": "Government approval is required for submittals with a \"G\" or \"S\" classification.",
@@ -21,7 +21,7 @@
    ]
   },
   {
-   "id": "2.2.1-intro",
+   "id": "2.2.1",
    "results": []
   },
   {
@@ -133,7 +133,7 @@
    ]
   },
   {
-   "id": "2.2.3-intro",
+   "id": "2.2.3",
    "results": []
   },
   {
@@ -247,7 +247,7 @@
    ]
   },
   {
-   "id": "2.2.6-a",
+   "id": "2.2.6",
    "results": [
     {
      "quote": "Provide a remote racking mechanism to allow an operator to rack a circuit breaker in or out from at least 20 feet away from the front of the equipment.",
@@ -262,7 +262,7 @@
    ]
   },
   {
-   "id": "2.2.7-intro",
+   "id": "2.2.7",
    "results": [
     {
      "quote": "Equip main and distribution breakers with a solid-state tripping system consisting of three current sensors and a microprocessor-based trip unit that provides true rms sensing adjustable time-current circuit protection.",

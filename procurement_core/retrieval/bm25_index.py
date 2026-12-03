@@ -6,6 +6,7 @@ from dataclasses import dataclass, replace
 from rank_bm25 import BM25Plus
 
 from procurement_core.ingest.normalize import normalize_text
+from procurement_core.ingest.tables import column_headers
 from procurement_core.retrieval.concepts import expand
 from procurement_core.retrieval.filters import SearchFilter
 from procurement_core.schemas.common import BBox, ParagraphRef, TableRef
@@ -85,10 +86,18 @@ class BM25Index:
         """One chunk per row. Headers and caption help search but stay out of the quoted text."""
         cells = sorted(table.cells, key=lambda c: (c.row, c.col))
         header = " ".join(c.text for c in cells if c.is_header)
+        columns = sorted({c.col for c in cells})
+        headers = [h for col in columns for h in column_headers(table, col)]
         extra = f"{table.section_path or ''} {table.caption or ''} {header}"
         for row in sorted({r for c in cells for r in range(c.row, c.row + c.row_span)}):
             text = " ".join(c.text for c in cells if c.row <= row < c.row + c.row_span)
-            ref = TableRef(table_id=table.table_id, row=row, sheet=table.sheet)
+            ref = TableRef(
+                table_id=table.table_id,
+                row=row,
+                sheet=table.sheet,
+                column_headers=headers,
+                pages=[n for n in [page] if n],
+            )
             hit = SearchHit(
                 record.document_id, text, 0, page, None, table.section_path, table.bbox, ref
             )

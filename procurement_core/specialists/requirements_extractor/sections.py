@@ -17,6 +17,11 @@ _RUNNING_HEAD = re.compile(r"^\s*SECTION \d\d \d\d \d\d.*\bPage \d+\s*$|^\s*Page
 _TOC_LINE = re.compile(r"\.{4,}\s*\d+\s*$")
 
 
+def flat(text: str) -> str:
+    """Normalized text on one line; ingest keeps line breaks."""
+    return " ".join(normalize_text(text).split())
+
+
 @dataclass(frozen=True)
 class Line:
     text: str
@@ -41,7 +46,7 @@ class Unit:
 
     @property
     def text(self) -> str:
-        return normalize_text("\n".join(line.text for line in self.lines))
+        return flat("\n".join(line.text for line in self.lines))
 
 
 def _lines(doc: ParsedDocument) -> list[tuple[Line, str | None]]:
@@ -177,23 +182,28 @@ def _continues(entry: Unit, text: str) -> bool:
     return previous.endswith(",") or text.lstrip()[:1].islower()
 
 
-def slug(text: str) -> str:
-    return "-".join(re.findall(r"[a-z0-9]+", text.lower()))
+def slug(text: str, limit: int = 60) -> str:
+    out = ""
+    for word in re.findall(r"[a-z0-9]+", text.lower()):
+        longer = f"{out}-{word}" if out else word
+        if len(longer) > limit:
+            return out or word[:limit]
+        out = longer
+    return out
 
 
 def document_name(unit: Unit) -> str:
     """'Switchgear Design Tests; G, AE' -> 'Switchgear Design Tests'."""
-    return re.split(r"[;\[]", unit.text.lstrip("[ "))[0].strip(" ]")
+    return re.split(r"[;\[]", unit.text.lstrip("[] "))[0].strip(" ]")
 
 
 def _with_ids(units: list[Unit]) -> list[Unit]:
-    lettered = {u.section for u in units if u.letter}
     intros = {u.section: u.text for u in units if not u.letter and not u.sd}
     for u in units:
         if u.sd:
             u.base_id = f"{u.section}-sd{u.sd}-{slug(document_name(u))}".rstrip("-")
         elif u.letter:
             u.base_id, u.intro = f"{u.section}-{u.letter}", intros.get(u.section, "")
-        else:  # text with no letters is paragraph "a"; a lead-in must not clash with a real "a."
-            u.base_id = f"{u.section}-{'intro' if u.section in lettered else 'a'}"
+        else:  # unlettered text, including the lead-in to a lettered list
+            u.base_id = u.section
     return units

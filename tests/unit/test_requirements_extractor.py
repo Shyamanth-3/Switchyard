@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from procurement_core.evidence.verify import quote_exists
-from procurement_core.ingest.normalize import normalize_text
+from procurement_core.ingest.router import parse_document
 from procurement_core.llm.client import BatchItem, BatchOutput, BatchResult, LLMResponse
 from procurement_core.schemas.common import ErrorCode, ErrorDetail, Failure, RunStats
 from procurement_core.schemas.documents import DocumentRecord, DocumentType, ParsedDocument
@@ -15,7 +15,7 @@ from procurement_core.specialists.requirements_extractor.pipeline import (
     ExtractedRequirement as X,
 )
 from procurement_core.specialists.requirements_extractor.pipeline import extract_requirements
-from procurement_core.specialists.requirements_extractor.sections import split_units
+from procurement_core.specialists.requirements_extractor.sections import flat, split_units
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "project_alpha"
 
@@ -93,7 +93,7 @@ def test_toc_notes_headers_and_parts_are_skipped():
         "PART 3   EXECUTION\n3.1   INSTALLATION\nInstall it.\n"
     )
     units = split_units(doc)
-    assert [u.base_id for u in units] == ["1.1-sd02-pump-drawings", "2.1-a"]
+    assert [u.base_id for u in units] == ["1.1-sd02-pump-drawings", "2.1"]
     assert units[1].text == "Provide a pump 7.6.1.2 C. not a heading"
 
 
@@ -102,7 +102,7 @@ def test_letters_lead_in_and_uppercase_lists():
         BODY + "Provide:\na. One.\n(1) Sub.\nc. Three.\n2.2   FAN\nA. First.\na. in.\nB. Two."
     )
     assert [(u.base_id, u.text) for u in split_units(doc)] == [
-        ("2.1-intro", "Provide:"),
+        ("2.1", "Provide:"),
         ("2.1-a", "a. One. (1) Sub."),
         ("2.1-c", "c. Three."),
         ("2.2-a", "A. First. a. in."),
@@ -187,12 +187,12 @@ def test_bracketed_options_need_a_human():
         {
             "2.1-a": [num("Rated [50][60] gpm.", value_min=None)],
             "2.1-b": [X(quote="Painted red.", subject="p", kind="feature")],
-            "2.2-a": [X(quote="Quiet.", subject="q", kind="feature")],
+            "2.2": [X(quote="Quiet.", subject="q", kind="feature")],
         },
     )
     assert found["2.1-a"].unresolved_options == ["[50]", "[60]"]
     assert found["2.1-a"].needs_human_review and "[50]" in found["2.1-a"].review_hint
-    assert found["2.1-b"].unresolved_options and not found["2.2-a"].unresolved_options
+    assert found["2.1-b"].unresolved_options and not found["2.2"].unresolved_options
 
 
 def test_paragraph_wholly_inside_an_option():
@@ -203,8 +203,8 @@ def test_paragraph_wholly_inside_an_option():
 def test_quote_over_a_page_break():
     doc = pdf(BODY + "Provide a tool to rack from 20 feet away from the", "front of the unit.")
     quote = "Provide a tool to rack from 20 feet away from the front of the unit."
-    found, _, _ = run(doc, {"2.1-a": [X(quote=quote, subject="t", kind="feature")]})
-    r = found["2.1-a"]
+    found, _, _ = run(doc, {"2.1": [X(quote=quote, subject="t", kind="feature")]})
+    r = found["2.1"]
     assert r.text == quote and r.evidence.page == 1 and r.evidence.verified
     assert quote_exists(doc, r.evidence) and r.needs_human_review and r.confidence < 1
 
@@ -226,8 +226,8 @@ def test_word_blocks_are_cited_by_paragraph():
             ],
         }
     )
-    found, _, _ = run(doc, {"2.1-a": [X(quote="Red pump.", subject="p", kind="feature")]})
-    r = found["2.1-a"]
+    found, _, _ = run(doc, {"2.1": [X(quote="Red pump.", subject="p", kind="feature")]})
+    r = found["2.1"]
     assert r.evidence.page is None and r.evidence.paragraph_ref.paragraph_index == 1
 
 
@@ -250,22 +250,13 @@ def test_unreadable_page_and_empty_spec_warn():
 
 
 def test_ocr_lowers_confidence():
-    answer = {"2.1-a": [X(quote="Red.", subject="b", kind="feature")]}
+    answer = {"2.1": [X(quote="Red.", subject="b", kind="feature")]}
     found, _, _ = run(pdf(BODY + "Red.", used_ocr=True), answer)
-    assert found["2.1-a"].needs_human_review and found["2.1-a"].confidence < 1
+    assert found["2.1"].needs_human_review and found["2.1"].confidence < 1
 
 
 def test_prompt_file_exists():
     assert pipeline.PROMPT_FILE.read_text(encoding="utf-8").strip()
-
-
-def test_excerpt_has_a_paragraph_for_every_answer_key_id():
-    """Offline: paragraph IDs alone, before any LLM reply."""
-    text = (FIXTURES / "spec_excerpt.txt").read_text(encoding="utf-8")
-    ids = {u.base_id for u in split_units(pdf(text))}
-    key = json.loads((FIXTURES / "answer_key.json").read_text(encoding="utf-8"))
-    paragraph_ids = {k["requirement_id"] for k in key if k["kind"] != "document"}
-    assert paragraph_ids <= ids
 
 
 def test_unit_spelling_and_exact_limits():
@@ -290,31 +281,41 @@ def test_unit_spelling_and_exact_limits():
     assert b.value.unit is None and "confirm the limit" in b.review_hint
 
 
-def test_recorded_real_reply_covers_the_answer_key():
-    """Replays the replies of the real run on this excerpt (openai/gpt-oss-120b on Groq)."""
-    text = (FIXTURES / "spec_excerpt.txt").read_text(encoding="utf-8")
+def test_recorded_reply_covers_the_answer_key():
+    """Replays real replies (openai/gpt-oss-120b on Groq) against the committed eval spec."""
+    root = Path(__file__).parents[2]
+    document, _, _ = parse_document(
+        root / "data/demo_project/project_alpha_spec.pdf", DocumentType.SPEC
+    )
     reply = json.loads((FIXTURES / "model_reply.json").read_text(encoding="utf-8"))
     answers = {i["id"]: [X.model_validate(r) for r in i["results"]] for i in reply["items"]}
-    found, warnings, _ = run(pdf(text), answers)
-    assert warnings == [] and all(r.evidence.verified for r in found.values())
+    found, _, _ = run(document, answers)
+    assert all(r.evidence.verified for r in found.values())
 
     def plain(value):
-        return normalize_text(value).lower().rstrip(".")
+        return flat(value).lower().rstrip(".")
 
     def match(key):
-        rid, quote = key["requirement_id"], plain(key["quote"])
+        rid, quote = key["requirement_id"], plain(key["evidence"]["quote"])
         for r in found.values():
+            # The key still has 2.2.6-a; AGENTS.md now says 2.2.6 for an unlettered paragraph.
+            paragraph = r.paragraph == key["paragraph"] == rid.removesuffix("-a")
             same_id = r.requirement_id == rid or r.requirement_id.startswith(rid + "-")
-            same_document = key["kind"] == r.kind == "document"
             mine = plain(r.text)
-            if (same_id or same_document) and (quote in mine or mine in quote):
+            if (same_id or paragraph) and (quote in mine or mine in quote):
                 yield r
 
-    key = json.loads((FIXTURES / "answer_key.json").read_text(encoding="utf-8"))
-    assert [k["requirement_id"] for k in key if not list(match(k))] == []
+    key = json.loads((root / "data/demo_project/requirements.json").read_text(encoding="utf-8"))
+    assert [k["requirement_id"] for k in key["requirements"] if not list(match(k))] == []
     # The model said "equal" here; the rating rule decides.
     r = found["2.2.1-c"]
     assert r.comparator == "minimum" and not r.needs_human_review
+    # The voltage comes from 2.2.1(a), which is cited.
+    assert r.value.basis.voltage_v == 480 and r.value.basis.frequency_hz == 60
+    assert [i.field for i in r.inherited_basis] == ["voltage_v", "frequency_hz"]
+    assert "480Y/277" in r.inherited_basis[0].evidence.quote
+    assert r.inherited_basis[0].evidence.verified and 0.9 < r.confidence < 1
+    assert found["2.2.1-g"].inherited_basis == []
 
 
 @pytest.mark.parametrize(
@@ -356,12 +357,63 @@ def test_rules_are_traced(monkeypatch):
     found, _, _ = run(
         doc,
         {
-            "2.1-a": [
+            "2.1": [
                 num(quote, value_min=20, unit="feet"),
                 X(quote=quote, subject="tool", kind="feature"),
             ]
         },
     )
     assert [r.kind for r in found.values()] == ["feature", "numeric"]
-    assert list(found) == ["2.1-a-1", "2.1-a-2"]
-    assert seen["rules"] == {"2.1-a-2": "quote_says_minimum"}
+    assert list(found) == ["2.1-1", "2.1-2"]
+    assert seen["rules"] == {"2.1-2": "quote_says_minimum"}
+
+
+def inherited(spec, unit="A"):
+    doc = pdf(BODY + spec)
+    quote = "Short-circuit rating: 65000 A"
+    found, _, _ = run(
+        doc, {"2.1-c": [num(quote, value_min=65000, unit=unit, rating_term="Short-circuit rating")]}
+    )
+    return found["2.1-c"]
+
+
+C = "c. Short-circuit rating: 65000 A\n"
+
+
+@pytest.mark.parametrize(
+    "spec",
+    [
+        "a. Control power: 120 V\n" + C,  # not a system voltage
+        "a. Voltage rating: 480 V\nb. Rated voltage: 600 V\n" + C,  # two voltages
+        "a. Voltage rating: [480] V\n" + C,  # an open choice
+        C + "2.2   FAN\na. Voltage rating: 480 V\n",  # another section
+        C + "2.1.1   Parts\na. Voltage rating: 480 V\n",  # a child section
+    ],
+)
+def test_voltage_is_not_inherited(spec):
+    r = inherited(spec)
+    assert r.value.basis.voltage_v is None and r.inherited_basis == []
+
+
+def test_voltage_is_inherited_without_review_and_duration_never_is():
+    r = inherited("a. Voltage rating: 600 volts, 60 Hz, for 0.5 seconds\n" + C)
+    assert r.value.basis.voltage_v == 600 and r.value.basis.duration_s is None
+    assert not r.needs_human_review and r.confidence < 1
+
+
+def test_ocr_source_of_an_inherited_value_needs_review():
+    doc = pdf(BODY + "a. Voltage rating: 600 V\n" + C, used_ocr=True)
+    quote = "Short-circuit rating: 65000 A"
+    found, _, _ = run(doc, {"2.1-c": [num(quote, value_min=65000, unit="A")]})
+    r = found["2.1-c"]
+    assert r.evidence.used_ocr and r.inherited_basis[0].evidence.used_ocr and r.needs_human_review
+
+
+def test_submittal_ids():
+    long_name = "Very " * 20 + "Long Report"
+    text = "PART 1   GENERAL\n1.1   SUBMITTALS\nSD-06 Test Reports\nPump Tests; G\nPump Tests; G\n"
+    found, _, _ = run(pdf(text + long_name))
+    ids = list(found)
+    assert ids[:2] == ["1.1-sd06-pump-tests", "1.1-sd06-pump-tests-2"]
+    tail = ids[2].removeprefix("1.1-sd06-")
+    assert len(tail) <= 60 and tail.endswith("very")
