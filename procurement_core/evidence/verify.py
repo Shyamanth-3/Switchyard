@@ -70,14 +70,14 @@ def quote_exists(document: ParsedDocument, evidence: Evidence) -> bool:
 
 
 def evidence_used_ocr(document: ParsedDocument, evidence: Evidence) -> bool:
-    """True if any page the evidence could come from was read by OCR."""
-    if evidence.page is not None:
-        return any(p.used_ocr for p in document.pages if p.page == evidence.page)
+    """True if OCR read any page this evidence relies on, including a joined table's other pages."""
     ref, para = evidence.table_ref, evidence.paragraph_ref
+    cited = {evidence.page, *(ref.pages if ref else [])}
     return any(
         page.used_ocr
         and (
-            (ref is not None and any(t.table_id == ref.table_id for t in page.tables))
+            page.page in cited
+            or (ref is not None and any(t.table_id == ref.table_id for t in page.tables))
             or (
                 para is not None
                 and any(b.paragraph_index == para.paragraph_index for b in page.blocks)
@@ -88,5 +88,10 @@ def evidence_used_ocr(document: ParsedDocument, evidence: Evidence) -> bool:
 
 
 def verify_evidence(evidence: Evidence, document: ParsedDocument) -> Evidence:
-    """Return a copy with verified set from the document text."""
-    return evidence.model_copy(update={"verified": quote_exists(document, evidence)})
+    """Return a copy with verified and used_ocr set from the document, whatever was claimed."""
+    return evidence.model_copy(
+        update={
+            "verified": quote_exists(document, evidence),
+            "used_ocr": evidence_used_ocr(document, evidence),
+        }
+    )

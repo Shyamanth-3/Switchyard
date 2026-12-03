@@ -1,8 +1,13 @@
 import pytest
 
-from procurement_core.evidence.verify import contains, evidence_used_ocr, quote_exists
+from procurement_core.evidence.verify import (
+    contains,
+    evidence_used_ocr,
+    quote_exists,
+    verify_evidence,
+)
 from procurement_core.schemas.common import Evidence
-from procurement_core.schemas.documents import ParsedDocument
+from procurement_core.schemas.documents import ParsedDocument, ParsedPage
 
 DOC = ParsedDocument.model_validate(
     {
@@ -66,3 +71,16 @@ def test_ocr_pages_are_reported(locator):
     scanned = DOC.model_copy(deep=True)
     scanned.pages[0].used_ocr = True
     assert evidence_used_ocr(scanned, evidence)
+    assert verify_evidence(evidence, scanned).used_ocr
+    claimed = evidence.model_copy(update={"used_ocr": True})
+    assert not verify_evidence(claimed, DOC).used_ocr
+
+
+def test_joined_table_with_an_ocr_page():
+    scanned = DOC.model_copy(deep=True)
+    scanned.pages.append(ParsedPage(page=4, normalized_text="", used_ocr=True))
+    ref = {"table_id": "t", "row": 1, "col": 2}
+    alone = Evidence(document_id="d", page=3, table_ref=ref, quote="65 kA")
+    joined = Evidence(document_id="d", page=3, table_ref=ref | {"pages": [3, 4]}, quote="65 kA")
+    assert not verify_evidence(alone, scanned).used_ocr
+    assert verify_evidence(joined, scanned).used_ocr

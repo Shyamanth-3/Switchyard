@@ -262,9 +262,10 @@ def test_split_table_cases(case, quote):
     document, _, _ = router.parse_document(path, DocumentType.SUBMITTAL)
     first, second = (p.tables[0] for p in document.pages)
     assert second.continues_table_id == first.table_id
-    assert table_pages(document, second) == [1, 2]
+    assert table_pages(document, first) == table_pages(document, second) == [1, 2]
     cell = next(c for c in first.cells if quote in c.text)
     ref = make_table_ref(document, first, cell.row, cell.col)
+    assert ref.pages == [1, 2]
     evidence = Evidence(document_id="d", page=1, table_ref=ref, quote=quote)
     assert quote_exists(document, evidence)
 
@@ -309,7 +310,9 @@ def test_split_table_link_rules(changes, linked):
     second = pages[1].tables[0]
     assert bool(second.continues_table_id) is linked
     expected = ["480 V"] if linked else []
-    assert make_table_ref(document, second, 0, 1).column_headers == expected
+    ref = make_table_ref(document, second, 0, 1)
+    assert ref.column_headers == expected
+    assert ref.pages == ([1, 2] if linked else [])
 
 
 def condition_table(label, value):

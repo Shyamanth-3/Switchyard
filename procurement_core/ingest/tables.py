@@ -66,10 +66,17 @@ def earlier_table(document: ParsedDocument, table: ParsedTable) -> ParsedTable |
 
 
 def table_pages(document: ParsedDocument, table: ParsedTable) -> list[int]:
-    """Every page a split table covers up to this part, in order."""
-    earlier = earlier_table(document, table)
-    pages = table_pages(document, earlier) if earlier else []
-    return pages + ([table.page] if table.page else [])
+    """Every page a joined table spans, in order, whichever part is given. Empty if not joined."""
+    every = [t for p in document.pages for t in p.tables]
+    ids = {table.table_id}
+    while True:
+        more = {t.continues_table_id for t in every if t.table_id in ids} - {None}
+        more |= {t.table_id for t in every if t.continues_table_id in ids}
+        if more <= ids:
+            break
+        ids |= more
+    pages = sorted({t.page for t in every if t.table_id in ids and t.page})
+    return pages if len(pages) > 1 else []
 
 
 def full_headers(document: ParsedDocument, table: ParsedTable, col: int) -> list[str]:
@@ -124,6 +131,7 @@ def cell_values(
     lines = _lines(cell.text)
     many = max((len(c) for c in conditions), default=1)
     split = len(lines) == many > 1 and all(len(x.split()) <= 2 for x in lines)
+    pages = table_pages(document, table)
     values = lines if split else [cell.text]
     out = []
     for i, value in enumerate(values):
@@ -141,6 +149,7 @@ def cell_values(
             col=col,
             sheet=table.sheet,
             column_headers=headers + found,
+            pages=pages,
         )
         out.append((value, ref))
     return out
@@ -151,7 +160,13 @@ def make_table_ref(document: ParsedDocument, table: ParsedTable, row: int, col: 
     values = cell_values(document, table, row, col)
     if len(values) == 1:
         return values[0][1]
-    ref = TableRef(table_id=table.table_id, row=row, col=col, sheet=table.sheet)
+    ref = TableRef(
+        table_id=table.table_id,
+        row=row,
+        col=col,
+        sheet=table.sheet,
+        pages=table_pages(document, table),
+    )
     if not values:
         ref.column_headers = full_headers(document, table, col)
         return ref
