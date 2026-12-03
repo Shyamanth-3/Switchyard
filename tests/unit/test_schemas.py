@@ -62,11 +62,36 @@ def requirement(**changes):
         (TableCell, '{"row": 0, "col": 0, "text": "65 kA"}', "footnote_markers", []),
         (TextBlock, '{"block_id": "b", "text": "65 kA"}', "footnote_markers", []),
         (TableRef, '{"table_id": "t"}', "column_headers", []),
+        (TableRef, '{"table_id": "t"}', "pages", []),
+        (Evidence, '{"document_id": "d", "page": 1, "quote": "q"}', "used_ocr", False),
         (Warning, '{"code": "PAGE_UNREADABLE", "message": "m"}', "details", {}),
     ],
 )
 def test_old_json_gets_empty_new_fields(model, old_json, field, empty):
     assert getattr(model.model_validate_json(old_json), field) == empty
+
+
+def test_inherited_basis_is_optional_and_round_trips():
+    assert requirement().inherited_basis == []
+    fields = ["voltage_v", "frequency_hz", "duration_s"]
+    inherited = requirement(inherited_basis=[{"field": f, "evidence": SPEC} for f in fields])
+    assert [i.field for i in inherited.inherited_basis] == fields
+    assert Requirement.model_validate_json(inherited.model_dump_json()) == inherited
+    with pytest.raises(ValidationError):
+        requirement(inherited_basis=[{"field": "test_standard", "evidence": SPEC}])
+
+
+def test_ocr_and_table_pages_validate():
+    evidence = Evidence(
+        document_id="sub",
+        quote="65 kA",
+        used_ocr=True,
+        table_ref={"table_id": "t", "pages": [4, 5]},
+    )
+    assert Evidence.model_validate_json(evidence.model_dump_json()) == evidence
+    assert evidence.table_ref.pages == [4, 5]
+    with pytest.raises(ValidationError):
+        TableRef(table_id="t", pages=[0])
 
 
 def test_finding_round_trips():

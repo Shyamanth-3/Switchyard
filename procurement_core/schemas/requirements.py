@@ -59,6 +59,13 @@ class StatedValue(StrictModel):
         return self
 
 
+class InheritedBasis(StrictModel):
+    """A basis value taken from another item in the same parent paragraph, with its source."""
+
+    field: Literal["voltage_v", "frequency_hz", "duration_s"]
+    evidence: Evidence
+
+
 class Requirement(ReviewableModel):
     """One atomic requirement. The ID uses the spec paragraph when there is one."""
 
@@ -78,6 +85,7 @@ class Requirement(ReviewableModel):
         description="Bracketed spec choices nobody has selected; needs a human",
     )
     evidence: Evidence
+    inherited_basis: list[InheritedBasis] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _consistent(self):

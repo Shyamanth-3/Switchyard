@@ -50,8 +50,10 @@
         "section_path": null,
         "table_ref": null,
         "quote": "Short-circuit current rating: 100000 rms symmetrical amperes",
-        "verified": true
-      }
+        "verified": true,
+        "used_ocr": false
+      },
+      "inherited_basis": []
     },
     {
       "confidence": 1.0,
@@ -92,8 +94,10 @@
         "section_path": null,
         "table_ref": null,
         "quote": "SYNTHETIC Project Alpha addition: short-time withstand current must be at least 100 kA rms symmetrical at 480 V AC, 60 Hz, for 0.5 seconds.",
-        "verified": true
-      }
+        "verified": true,
+        "used_ocr": false
+      },
+      "inherited_basis": []
     },
     {
       "confidence": 1.0,
@@ -134,8 +138,10 @@
         "section_path": null,
         "table_ref": null,
         "quote": "short-circuit current rating of 100000 rms amperes symmetrical at 480 volts.",
-        "verified": true
-      }
+        "verified": true,
+        "used_ocr": false
+      },
+      "inherited_basis": []
     },
     {
       "confidence": 1.0,
@@ -161,8 +167,10 @@
         "section_path": null,
         "table_ref": null,
         "quote": "Provide a remote racking mechanism",
-        "verified": true
-      }
+        "verified": true,
+        "used_ocr": false
+      },
+      "inherited_basis": []
     },
     {
       "confidence": 1.0,
@@ -188,8 +196,10 @@
         "section_path": null,
         "table_ref": null,
         "quote": "Ground fault protection: residual type sensing on the main breaker.",
-        "verified": true
-      }
+        "verified": true,
+        "used_ocr": false
+      },
+      "inherited_basis": []
     },
     {
       "confidence": 1.0,
@@ -215,8 +225,10 @@
         "section_path": null,
         "table_ref": null,
         "quote": "Equipment must be labeled suitable for use as service equipment.",
-        "verified": true
-      }
+        "verified": true,
+        "used_ocr": false
+      },
+      "inherited_basis": []
     },
     {
       "confidence": 1.0,
@@ -242,8 +254,10 @@
         "section_path": null,
         "table_ref": null,
         "quote": "Protective relay. Provide relays capable of communicating with Modbus TCP",
-        "verified": true
-      }
+        "verified": true,
+        "used_ocr": false
+      },
+      "inherited_basis": []
     },
     {
       "confidence": 1.0,
@@ -269,8 +283,10 @@
         "section_path": null,
         "table_ref": null,
         "quote": "Switchgear Design Tests; G, AE",
-        "verified": true
-      }
+        "verified": true,
+        "used_ocr": false
+      },
+      "inherited_basis": []
     }
   ]
 }

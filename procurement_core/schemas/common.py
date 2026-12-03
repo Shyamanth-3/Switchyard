@@ -57,6 +57,7 @@ class TableRef(StrictModel):
     col: int | None = Field(default=None, ge=0)
     sheet: str | None = None
     column_headers: list[str] = Field(default_factory=list)
+    pages: list[PageNumber] = Field(default_factory=list)
 
 
 class ParagraphRef(StrictModel):
@@ -84,6 +85,7 @@ class Evidence(StrictModel):
     table_ref: TableRef | None = None
     quote: NonEmptyStr
     verified: bool = False
+    used_ocr: bool = False
 
     @model_validator(mode="after")
     def _has_locator(self):

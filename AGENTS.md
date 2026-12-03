@@ -59,6 +59,10 @@ Paths are under `procurement_core/` unless they start with another top-level fol
 - Evidence needs a page, table_ref or paragraph_ref. Verify the quote at every locator given.
 - When two extractors disagree on a table value, add a `TABLE_EXTRACTION_CONFLICT` warning with both
   values and sources in `details` (keys in ARCHITECTURE.md section 7). It is never a `Failure`.
+- A requirement may inherit a basis value only from its own parent paragraph (e.g. 2.2.1(c) from
+  2.2.1(a)), never another section. Validators treat an inherited value as stated.
+- Any finding with `used_ocr` evidence must set `needs_human_review`.
+- `TableRef.pages` lists every page a joined table spans, in order.
 - Actions reference finding IDs (or `result_refs`); they never carry evidence.
 - Outputs must show a `user_assumption` as "User assumption".
 - LLMs never decide commercial requirements, but may extract exclusions with verified quotes.

@@ -260,9 +260,10 @@ class Evidence(BaseModel):
     paragraph_ref: ParagraphRef | None  # section number + paragraph index
     bbox: BBox | None
     section_path: str | None
-    table_ref: TableRef | None  # table id + row/col + column_headers for tabular values
+    table_ref: TableRef | None  # table id + row/col + column_headers + pages for tabular values
     quote: str
     verified: bool  # quote found in normalized parsed text
+    used_ocr: bool  # quote was read by OCR; false by default
 
 
 class ValidationResult(BaseModel):
@@ -291,6 +292,9 @@ class ComplianceFinding(BaseModel):
 - "What to do now" items hold no evidence. They reference finding IDs, or `result_refs` for bids, risks, awards, scope items and requirements.
 - A delivery risk needs evidence or a labeled assumption. Outputs must show `user_assumption` as "User assumption".
 - In `pages_searched`, a missing page number means the whole page-less document was searched.
+- A requirement may inherit voltage, frequency or duration only from its own parent paragraph, never another section. `inherited_basis` names the field and cites the source. Validators treat an inherited value as stated.
+- Any finding with `used_ocr` evidence must set `needs_human_review`.
+- `TableRef.pages` lists every page a joined table spans, in order.
 
 ### Table conflicts and footnotes
 - When two extractors read different values from one table cell, add a `TABLE_EXTRACTION_CONFLICT` warning. It is a warning, never a failure.

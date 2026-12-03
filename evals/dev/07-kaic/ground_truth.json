@@ -190,8 +190,10 @@
           "section_path": null,
           "table_ref": null,
           "quote": "Short-circuit current rating: 100000 rms symmetrical amperes",
-          "verified": true
-        }
+          "verified": true,
+          "used_ocr": false
+        },
+        "inherited_basis": []
       },
       {
         "confidence": 1.0,
@@ -232,8 +234,10 @@
           "section_path": null,
           "table_ref": null,
           "quote": "SYNTHETIC Project Alpha addition: short-time withstand current must be at least 100 kA rms symmetrical at 480 V AC, 60 Hz, for 0.5 seconds.",
-          "verified": true
-        }
+          "verified": true,
+          "used_ocr": false
+        },
+        "inherited_basis": []
       },
       {
         "confidence": 1.0,
@@ -274,8 +278,10 @@
           "section_path": null,
           "table_ref": null,
           "quote": "short-circuit current rating of 100000 rms amperes symmetrical at 480 volts.",
-          "verified": true
-        }
+          "verified": true,
+          "used_ocr": false
+        },
+        "inherited_basis": []
       },
       {
         "confidence": 1.0,
@@ -301,8 +307,10 @@
           "section_path": null,
           "table_ref": null,
           "quote": "Provide a remote racking mechanism",
-          "verified": true
-        }
+          "verified": true,
+          "used_ocr": false
+        },
+        "inherited_basis": []
       },
       {
         "confidence": 1.0,
@@ -328,8 +336,10 @@
           "section_path": null,
           "table_ref": null,
           "quote": "Ground fault protection: residual type sensing on the main breaker.",
-          "verified": true
-        }
+          "verified": true,
+          "used_ocr": false
+        },
+        "inherited_basis": []
       },
       {
         "confidence": 1.0,
@@ -355,8 +365,10 @@
           "section_path": null,
           "table_ref": null,
           "quote": "Equipment must be labeled suitable for use as service equipment.",
-          "verified": true
-        }
+          "verified": true,
+          "used_ocr": false
+        },
+        "inherited_basis": []
       },
       {
         "confidence": 1.0,
@@ -382,8 +394,10 @@
           "section_path": null,
           "table_ref": null,
           "quote": "Protective relay. Provide relays capable of communicating with Modbus TCP",
-          "verified": true
-        }
+          "verified": true,
+          "used_ocr": false
+        },
+        "inherited_basis": []
       },
       {
         "confidence": 1.0,
@@ -409,8 +423,10 @@
           "section_path": null,
           "table_ref": null,
           "quote": "Switchgear Design Tests; G, AE",
-          "verified": true
-        }
+          "verified": true,
+          "used_ocr": false
+        },
+        "inherited_basis": []
       }
     ]
   },
@@ -452,7 +468,8 @@
           "section_path": null,
           "table_ref": null,
           "quote": "Short-circuit current rating: 100000 rms symmetrical amperes",
-          "verified": true
+          "verified": true,
+          "used_ocr": false
         },
         "submittal_evidence": [
           {
@@ -463,7 +480,8 @@
             "section_path": null,
             "table_ref": null,
             "quote": "Assembly SCCR | 100 kA rms symmetrical at 480 V AC, 60 Hz",
-            "verified": true
+            "verified": true,
+            "used_ocr": false
           }
         ],
         "pages_searched": [],
@@ -496,7 +514,8 @@
           "section_path": null,
           "table_ref": null,
           "quote": "SYNTHETIC Project Alpha addition: short-time withstand current must be at least 100 kA rms symmetrical at 480 V AC, 60 Hz, for 0.5 seconds.",
-          "verified": true
+          "verified": true,
+          "used_ocr": false
         },
         "submittal_evidence": [
           {
@@ -507,7 +526,8 @@
             "section_path": null,
             "table_ref": null,
             "quote": "Short-time withstand | 100 kA rms symmetrical at 480 V AC, 60 Hz, for 0.5 seconds",
-            "verified": true
+            "verified": true,
+            "used_ocr": false
           }
         ],
         "pages_searched": [],
@@ -540,7 +560,8 @@
           "section_path": null,
           "table_ref": null,
           "quote": "short-circuit current rating of 100000 rms amperes symmetrical at 480 volts.",
-          "verified": true
+          "verified": true,
+          "used_ocr": false
         },
         "submittal_evidence": [
           {
@@ -551,7 +572,8 @@
             "section_path": null,
             "table_ref": null,
             "quote": "Breaker interrupting rating | 65 kAIC rms symmetrical at 480 V AC, 60 Hz",
-            "verified": true
+            "verified": true,
+            "used_ocr": false
           }
         ],
         "pages_searched": [],
@@ -584,7 +606,8 @@
           "section_path": null,
           "table_ref": null,
           "quote": "Provide a remote racking mechanism",
-          "verified": true
+          "verified": true,
+          "used_ocr": false
         },
         "submittal_evidence": [
           {
@@ -595,7 +618,8 @@
             "section_path": null,
             "table_ref": null,
             "quote": "Remote racking | Provided, operable from at least 20 feet away",
-            "verified": true
+            "verified": true,
+            "used_ocr": false
           }
         ],
         "pages_searched": [],
@@ -623,7 +647,8 @@
           "section_path": null,
           "table_ref": null,
           "quote": "Ground fault protection: residual type sensing on the main breaker.",
-          "verified": true
+          "verified": true,
+          "used_ocr": false
         },
         "submittal_evidence": [
           {
@@ -634,7 +659,8 @@
             "section_path": null,
             "table_ref": null,
             "quote": "Main breaker ground-fault protection | Residual type sensing provided",
-            "verified": true
+            "verified": true,
+            "used_ocr": false
           }
         ],
         "pages_searched": [],
@@ -662,7 +688,8 @@
           "section_path": null,
           "table_ref": null,
           "quote": "Equipment must be labeled suitable for use as service equipment.",
-          "verified": true
+          "verified": true,
+          "used_ocr": false
         },
         "submittal_evidence": [
           {
@@ -673,7 +700,8 @@
             "section_path": null,
             "table_ref": null,
             "quote": "Equipment label | Suitable for use as service equipment",
-            "verified": true
+            "verified": true,
+            "used_ocr": false
           }
         ],
         "pages_searched": [],
@@ -701,7 +729,8 @@
           "section_path": null,
           "table_ref": null,
           "quote": "Protective relay. Provide relays capable of communicating with Modbus TCP",
-          "verified": true
+          "verified": true,
+          "used_ocr": false
         },
         "submittal_evidence": [
           {
@@ -712,7 +741,8 @@
             "section_path": null,
             "table_ref": null,
             "quote": "Protective relay communications | Modbus TCP over Ethernet",
-            "verified": true
+            "verified": true,
+            "used_ocr": false
           }
         ],
         "pages_searched": [],
@@ -740,7 +770,8 @@
           "section_path": null,
           "table_ref": null,
           "quote": "Switchgear Design Tests; G, AE",
-          "verified": true
+          "verified": true,
+          "used_ocr": false
         },
         "submittal_evidence": [
           {
@@ -751,7 +782,8 @@
             "section_path": null,
             "table_ref": null,
             "quote": "Design test report supplied",
-            "verified": true
+            "verified": true,
+            "used_ocr": false
           }
         ],
         "pages_searched": [],
@@ -815,7 +847,8 @@
               "section_path": null,
               "table_ref": null,
               "quote": "Base price: USD 100000",
-              "verified": true
+              "verified": true,
+              "used_ocr": false
             }
           ],
           "description": "Base price",
@@ -836,7 +869,8 @@
                 "section_path": null,
                 "table_ref": null,
                 "quote": "Switchgear assembly: included",
-                "verified": true
+                "verified": true,
+                "used_ocr": false
               }
             ],
             "description": "Switchgear assembly: included",
@@ -853,7 +887,8 @@
                 "section_path": null,
                 "table_ref": null,
                 "quote": "Design-test documentation: included",
-                "verified": true
+                "verified": true,
+                "used_ocr": false
               }
             ],
             "description": "Design-test documentation: included",
@@ -870,7 +905,8 @@
                 "section_path": null,
                 "table_ref": null,
                 "quote": "Remote racking mechanism: included",
-                "verified": true
+                "verified": true,
+                "used_ocr": false
               }
             ],
             "description": "Remote racking mechanism: included",
@@ -910,10 +946,12 @@
                 "row": 2,
                 "col": 0,
                 "sheet": "Bid",
-                "column_headers": []
+                "column_headers": [],
+                "pages": []
               },
               "quote": "Base price: USD 95000",
-              "verified": true
+              "verified": true,
+              "used_ocr": false
             }
           ],
           "description": "Base price",
@@ -937,10 +975,12 @@
                   "row": 3,
                   "col": 0,
                   "sheet": "Bid",
-                  "column_headers": []
+                  "column_headers": [],
+                  "pages": []
                 },
                 "quote": "Switchgear assembly: included",
-                "verified": true
+                "verified": true,
+                "used_ocr": false
               }
             ],
             "description": "Switchgear assembly: included",
@@ -960,10 +1000,12 @@
                   "row": 4,
                   "col": 0,
                   "sheet": "Bid",
-                  "column_headers": []
+                  "column_headers": [],
+                  "pages": []
                 },
                 "quote": "Design-test documentation: included",
-                "verified": true
+                "verified": true,
+                "used_ocr": false
               }
             ],
             "description": "Design-test documentation: included",
@@ -983,10 +1025,12 @@
                   "row": 5,
                   "col": 0,
                   "sheet": "Bid",
-                  "column_headers": []
+                  "column_headers": [],
+                  "pages": []
                 },
                 "quote": "Remote racking mechanism: included",
-                "verified": true
+                "verified": true,
+                "used_ocr": false
               }
             ],
             "description": "Remote racking mechanism: included",
@@ -1021,7 +1065,8 @@
             "section_path": null,
             "table_ref": null,
             "quote": "Switchgear assembly: included",
-            "verified": true
+            "verified": true,
+            "used_ocr": false
           }
         ]
       },
@@ -1041,7 +1086,8 @@
             "section_path": null,
             "table_ref": null,
             "quote": "Design-test documentation: included",
-            "verified": true
+            "verified": true,
+            "used_ocr": false
           }
         ]
       },
@@ -1061,7 +1107,8 @@
             "section_path": null,
             "table_ref": null,
             "quote": "Remote racking mechanism: included",
-            "verified": true
+            "verified": true,
+            "used_ocr": false
           }
         ]
       },
@@ -1084,10 +1131,12 @@
               "row": 3,
               "col": 0,
               "sheet": "Bid",
-              "column_headers": []
+              "column_headers": [],
+              "pages": []
             },
             "quote": "Switchgear assembly: included",
-            "verified": true
+            "verified": true,
+            "used_ocr": false
           }
         ]
       },
@@ -1110,10 +1159,12 @@
               "row": 4,
               "col": 0,
               "sheet": "Bid",
-              "column_headers": []
+              "column_headers": [],
+              "pages": []
             },
             "quote": "Design-test documentation: included",
-            "verified": true
+            "verified": true,
+            "used_ocr": false
           }
         ]
       },
@@ -1136,10 +1187,12 @@
               "row": 5,
               "col": 0,
               "sheet": "Bid",
-              "column_headers": []
+              "column_headers": [],
+              "pages": []
             },
             "quote": "Remote racking mechanism: included",
-            "verified": true
+            "verified": true,
+            "used_ocr": false
           }
         ]
       }
