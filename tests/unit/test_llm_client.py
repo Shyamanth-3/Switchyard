@@ -286,3 +286,53 @@ def test_busy_model_is_tried_again_later(make):
     t.client._sleep(module.BUSY_SECONDS + 1)
     ask(t, "b")
     assert t.seen[-1]["model"] == "gemini/test"
+
+
+def test_waits_for_provider_tokens_and_reports_the_wait(make, monkeypatch):
+    t = make([])
+    answer = reply('{"n": 1}')
+    answer._hidden_params = {
+        "additional_headers": {
+            "x-ratelimit-remaining-tokens": "5",
+            "llm_provider-x-ratelimit-reset-tokens": "12.5s",
+        }
+    }
+    monkeypatch.setattr(litellm, "completion", lambda **_: answer)
+    ask(t, "a", max_tokens=100)
+    ask(t, "b", max_tokens=100)
+    assert t.sleeps == [12.5]
+    assert [line["waited_seconds"] for line in trace(t)] == [0, 12.5]
+
+
+def test_wait_hints():
+    assert module._seconds("1m2.5s") == 62.5 and module._seconds("120ms") == 0.12
+
+
+def test_groq_style_wait_hint_is_used(make):
+    t = make([rate_limit("Please try again in 7.66s. Need more?"), '{"n": 1}'])
+    ask(t)
+    assert t.sleeps == [7.66]
+
+
+def test_cut_off_reply_is_split_never_accepted(make, monkeypatch):
+    def out(*ids):
+        return json.dumps({"items": [{"id": i, "results": []} for i in ids]})
+
+    t = make([])
+    # The first reply is valid JSON with every id, but it was cut off.
+    replies = [(out("a", "b"), "length"), (out("a"), "stop"), (out("b"), "length")]
+
+    def completion(**_):
+        text, reason = replies.pop(0)
+        answer = reply(text)
+        answer.choices[0].finish_reason = reason
+        return answer
+
+    monkeypatch.setattr(litellm, "completion", completion)
+    results = t.client.complete_batches(
+        system="s", items={"a": "1", "b": "2"}, schema=Answer, size=2, trace_id="t"
+    )
+    assert [r.ids for r in results] == [["a"], ["b"]]
+    assert isinstance(results[0].response, LLMResponse)
+    assert "cut off" in results[1].response.error.message
+    assert len(list((t.tmp / "llm").glob("*.json"))) == 1

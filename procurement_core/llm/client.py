@@ -99,6 +99,12 @@ class _RequestLog:
         temp.replace(self.path)
 
 
+def _seconds(text: str) -> float:
+    """Read a wait such as '7.66s', '1m2s' or '120ms'."""
+    scale = {"h": 3600, "m": 60, "s": 1, "ms": 0.001}
+    return sum(float(n) * scale[u] for n, u in re.findall(r"([0-9.]+)(ms|h|m|s)", str(text)))
+
+
 def env_key(provider: str) -> str | None:
     """Read a provider's key from the environment, or from the same .env file as the settings."""
     name = re.sub(r"\W", "_", provider).upper() + "_API_KEY"
@@ -117,6 +123,7 @@ class LLMClient:
     ) -> None:
         self.settings = settings or get_settings()
         self._sleep, self._now = sleep, now
+        self._tokens: dict[str, tuple[int, float]] = {}  # model: tokens left, when they reset
         self._busy_until: dict[str, float] = {}  # models that were just overloaded
 
     def complete(
@@ -151,6 +158,7 @@ class LLMClient:
             error,
             model_answered=answered,
             models_skipped=call.skipped,
+            waited_seconds=call.waited,
         )
         return result
 
@@ -168,9 +176,10 @@ class LLMClient:
     ) -> list[BatchResult[BatchOutput[R]]]:
         """Send up to `size` items per call. `schema` describes one result of one item."""
         ids = list(items)
+        todo = [ids[i : i + size] for i in range(0, len(ids), size)]
         out = []
-        for start in range(0, len(ids), size):
-            chunk = ids[start : start + size]
+        while todo:
+            chunk = todo.pop(0)
             response = self.complete(
                 system=system,
                 user=json.dumps([{"id": i, "content": items[i]} for i in chunk], indent=1),
@@ -181,6 +190,11 @@ class LLMClient:
                 max_tokens=max_tokens,
                 context={"ids": chunk},
             )
+            cut = isinstance(response, Failure) and "cut_off" in response.error.details
+            if cut and len(chunk) > 1:
+                half = len(chunk) // 2
+                todo[:0] = [chunk[:half], chunk[half:]]
+                continue
             out.append(BatchResult(chunk, response))
         return out
 
@@ -207,6 +221,7 @@ class _Call:
             )
         )
         self.model = self.settings.llm_model
+        self.waited = 0.0
         self.tried: list[str] = []
         self.skipped: list[str] = []
         self.no_schema: set[str] = set()  # models that refused native structured output
@@ -258,6 +273,10 @@ class _Call:
             reply = self.request(litellm, messages)
             if isinstance(reply, Failure):
                 return reply
+            if self.cut_off:  # even if it parses, the end may be missing; asking again won't help
+                failure = self.fail(ErrorCode.LLM_UNAVAILABLE, f"{self.model}: reply was cut off")
+                failure.error.details["cut_off"] = "true"
+                return failure
             try:
                 value = self.parse(reply)
             except ValidationError as e:
@@ -271,8 +290,8 @@ class _Call:
             if s.llm_cache_enabled:
                 self.save(self.cache_file(self.model), reply)
             return LLMResponse(value, self.stats(), self.requests, False)
-        problem = "reply was cut off" if self.cut_off else "output never matched the schema"
-        return self.fail(ErrorCode.LLM_UNAVAILABLE, f"{self.model}: {problem}: {error[:500]}")
+        problem = f"{self.model}: output never matched the schema: {error[:500]}"
+        return self.fail(ErrorCode.LLM_UNAVAILABLE, problem)
 
     def parse(self, text: str) -> BaseModel:
         """Accept JSON wrapped in reasoning, prose or a code fence; Pydantic still decides."""
@@ -355,14 +374,27 @@ class _Call:
                 else:  # a rate limit waits for the same model
                     break
             if attempt < s.llm_max_retries:
-                self.client._sleep(max(2**attempt + random.random(), hint))
+                self.sleep(max(2**attempt + random.random(), hint))
         return self.fail(result.code, result.message)
+
+    def sleep(self, seconds: float) -> None:
+        self.waited += seconds
+        self.client._sleep(seconds)
+
+    def pace(self, model: str, messages: list[dict]) -> None:
+        """Wait if the provider said its per-minute tokens cannot fit this request."""
+        left, reset = self.client._tokens.pop(model, (None, 0.0))
+        wait = reset - self.client._now()
+        needed = len(json.dumps(messages)) // 4 + (self.max_tokens or 0)
+        if left is not None and left < needed and wait > 0:
+            self.sleep(min(wait, 60))
 
     def send(self, litellm, model: str, messages: list[dict]) -> "str | Failure | _Outage":
         s = self.settings
         log = _RequestLog(s.cache_dir / "llm_requests.json", model, self.client._now)
+        self.pace(model, messages)
         while wait := log.reserve(s.llm_requests_per_minute, s.llm_requests_per_day):
-            self.client._sleep(wait)
+            self.sleep(wait)
         if wait is None:
             return self.fail(ErrorCode.LLM_UNAVAILABLE, "LLM_REQUESTS_PER_DAY reached")
         self.requests += 1
@@ -377,8 +409,8 @@ class _Call:
             text = str(e)
             if re.search(r"per\s*day", text, re.I):
                 return self.fail(ErrorCode.LLM_UNAVAILABLE, "provider daily quota exhausted")
-            found = re.search(r'retryDelay"?\s*:\s*"?(\d+(?:\.\d+)?)s', text)
-            hint = float(found[1]) if found else 0.0
+            found = re.search(r'(?:retryDelay"?\s*:\s*"?|try again in )([\dhms.]+)', text)
+            hint = _seconds(found[1]) if found else 0.0
             message = "provider rate limit or quota reached"
             return _Outage(ErrorCode.LLM_UNAVAILABLE, message, False, hint)
         except (
@@ -400,6 +432,11 @@ class _Call:
             )
         self.model = model
         self.count(litellm, response)
+        headers = (getattr(response, "_hidden_params", None) or {}).get("additional_headers") or {}
+        left = str(headers.get("x-ratelimit-remaining-tokens", ""))
+        reset = headers.get("llm_provider-x-ratelimit-reset-tokens")
+        if left.isdigit() and reset:
+            self.client._tokens[model] = (int(left), self.client._now() + _seconds(reset))
         self.cut_off = getattr(response.choices[0], "finish_reason", None) == "length"
         return response.choices[0].message.content or ""
 

@@ -9,7 +9,8 @@ from procurement_core.ingest.normalize import normalize_text
 from procurement_core.llm.client import BatchItem, BatchOutput, BatchResult, LLMResponse
 from procurement_core.schemas.common import ErrorCode, ErrorDetail, Failure, RunStats
 from procurement_core.schemas.documents import DocumentRecord, DocumentType, ParsedDocument
-from procurement_core.specialists.requirements_extractor import pipeline
+from procurement_core.schemas.requirements import Comparator
+from procurement_core.specialists.requirements_extractor import limits, pipeline
 from procurement_core.specialists.requirements_extractor.pipeline import (
     ExtractedRequirement as X,
 )
@@ -50,6 +51,11 @@ class FakeLLM:
             value = BatchOutput[X](items=[BatchItem[X](id=uid, results=self.answers.get(uid, []))])
             out.append(BatchResult([uid], LLMResponse(value, STATS, 1, False)))
         return out
+
+
+@pytest.fixture(autouse=True)
+def no_trace_files(monkeypatch):
+    monkeypatch.setattr(pipeline, "trace", lambda *a, **k: None)
 
 
 def pdf(*pages, **page_fields):
@@ -105,13 +111,13 @@ def test_letters_lead_in_and_uppercase_lists():
 
 
 def test_parts_are_numbered_in_text_order():
-    doc = pdf(BODY + "a. Rated 50 gpm at 230 volts and red.")
+    doc = pdf(BODY + "a. Rated at least 50 gpm at 230 volts and red.")
     found, _, _ = run(
         doc,
         {
             "2.1-a": [
                 X(quote="red", subject="color", kind="feature"),
-                num("Rated 50 gpm at 230 volts", value_min=50, unit="gpm", voltage_v=230),
+                num("Rated at least 50 gpm at 230 volts", value_min=50, unit="gpm", voltage_v=230),
             ]
         },
     )
@@ -263,11 +269,11 @@ def test_excerpt_has_a_paragraph_for_every_answer_key_id():
 
 
 def test_unit_spelling_and_exact_limits():
-    doc = pdf(BODY + "a. Rated 50 amperes in a box.\nb. Rated 50 gpm in a box.")
+    doc = pdf(BODY + "a. Rated at least 50 amperes in a box.\nb. Rated 50 gpm in a box.")
     found, _, _ = run(
         doc,
         {
-            "2.1-a": [num("Rated 50 amperes in a box.", value_min=50, unit="A")],
+            "2.1-a": [num("Rated at least 50 amperes in a box.", value_min=50, unit="A")],
             "2.1-b": [
                 num(
                     "Rated 50 gpm in a box.",
@@ -281,7 +287,7 @@ def test_unit_spelling_and_exact_limits():
     )
     assert found["2.1-a"].value.unit == "A" and not found["2.1-a"].needs_human_review
     b = found["2.1-b"]
-    assert b.value.unit is None and "exact value" in b.review_hint
+    assert b.value.unit is None and "confirm the limit" in b.review_hint
 
 
 def test_recorded_real_reply_covers_the_answer_key():
@@ -306,5 +312,56 @@ def test_recorded_real_reply_covers_the_answer_key():
 
     key = json.loads((FIXTURES / "answer_key.json").read_text(encoding="utf-8"))
     assert [k["requirement_id"] for k in key if not list(match(k))] == []
-    # Known model mistake: this rating is a minimum. It must reach a human, never pass silently.
-    assert found["2.2.1-c"].comparator == "equal" and found["2.2.1-c"].needs_human_review
+    # The model said "equal" here; the rating rule decides.
+    r = found["2.2.1-c"]
+    assert r.comparator == "minimum" and not r.needs_human_review
+
+
+@pytest.mark.parametrize(
+    ("quote", "names", "low", "high", "proposed", "expected"),
+    [
+        ("Interrupting rating: 65 kA", ["interrupting rating"], 65, 65, "equal", "minimum"),
+        ("Continuous current rating of 9 A", ["continuous current"], 9, 9, "maximum", "minimum"),
+        ("Voltage rating: 600 V", ["Voltage rating"], 600, 600, None, "minimum"),
+        ("Voltage rating: 600 V nominal", ["Voltage rating"], 600, 600, "minimum", "equal"),
+        ("withstand not exceeding 9 kA", ["withstand"], 9, 9, "minimum", "maximum"),
+        ("noise maximum 60 dB", ["noise"], 60, 60, "equal", "maximum"),
+        ("5 V ± 10 percent", ["supply"], 5, 5, "minimum", "equal"),
+        ("from at least 20 feet", ["distance"], 20, 20, "equal", "minimum"),
+        ("25 to 30 ms", ["trip"], 25, 30, "range", "range"),
+    ],
+)
+def test_limit_rules(quote, names, low, high, proposed, expected):
+    comparator, rule, unsure = limits.decide(
+        quote, names, low, high, proposed and Comparator(proposed)
+    )
+    assert comparator == expected and rule and not unsure
+
+
+def test_limits_without_a_rule_go_to_a_human():
+    # The size is in the same quote as a rating but is not itself a rating.
+    quote = "120 Vac breaker with interrupting rating of 65 kA"
+    equal = Comparator.EQUAL
+    assert limits.decide(quote, ["control voltage"], 120, 120, equal)[2]
+    assert limits.decide("3200 A frame", ["interrupting rating"], 1, 1, equal)[2]
+    assert limits.decide("minimum 5, maximum 9", ["x"], 5, 9, equal)[2]
+    assert limits.tolerance_pct("5 V ±10%") == 10
+
+
+def test_rules_are_traced(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(pipeline, "trace", lambda *a, **k: seen.update(k))
+    doc = pdf(BODY + "Provide a tool that works from at least 20 feet.")
+    quote = "Provide a tool that works from at least 20 feet."
+    found, _, _ = run(
+        doc,
+        {
+            "2.1-a": [
+                num(quote, value_min=20, unit="feet"),
+                X(quote=quote, subject="tool", kind="feature"),
+            ]
+        },
+    )
+    assert [r.kind for r in found.values()] == ["feature", "numeric"]
+    assert list(found) == ["2.1-a-1", "2.1-a-2"]
+    assert seen["rules"] == {"2.1-a-2": "quote_says_minimum"}

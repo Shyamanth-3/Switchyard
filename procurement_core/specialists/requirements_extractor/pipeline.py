@@ -18,6 +18,7 @@ from procurement_core.ingest.normalize import normalize_text
 from procurement_core.llm import client as llm_client
 from procurement_core.llm.client import LLMClient
 from procurement_core.observability.tracing import new_trace_id
+from procurement_core.observability.tracing import record as trace
 from procurement_core.schemas.common import (
     ActionItem,
     Confidence,
@@ -38,6 +39,7 @@ from procurement_core.schemas.requirements import (
     RequirementSet,
     StatedValue,
 )
+from procurement_core.specialists.requirements_extractor import limits
 from procurement_core.specialists.requirements_extractor.sections import (
     Line,
     Unit,
@@ -120,6 +122,7 @@ def extract_requirements(
         step=STEP,
         max_tokens=MAX_OUTPUT_TOKENS,
     )
+    rules: dict[str, str] = {}
     stats: list[RunStats] = []
     failures: list[Failure] = []
     for batch in responses:
@@ -137,10 +140,13 @@ def extract_requirements(
         stats.append(batch.response.stats)
         for item in batch.response.value.items:
             unit = text_units[item.id]
-            found += _from_unit(record, document, unit, item.id, item.results, used, warnings)
+            found += _from_unit(
+                record, document, unit, item.id, item.results, used, warnings, rules
+            )
     if failures and len(failures) == len(responses):
         return failures[0]
 
+    trace(trace_id, run_id, "limit_rules", RunStats(latency_seconds=0), 0, False, rules=rules)
     order = {u.base_id: i for i, u in enumerate(units)}
     found.sort(key=lambda r: _position(r.requirement_id, order))
     return (
@@ -301,7 +307,14 @@ def _submittal(record, document, unit: Unit, used: set[str], warnings) -> Requir
 
 
 def _from_unit(
-    record, document, unit: Unit, base_id: str, results: list[ExtractedRequirement], used, warnings
+    record,
+    document,
+    unit: Unit,
+    base_id: str,
+    results: list[ExtractedRequirement],
+    used,
+    warnings,
+    rules,
 ) -> list[Requirement]:
     kept = []
     for r in results:
@@ -319,14 +332,16 @@ def _from_unit(
             )
             continue
         kept.append((start, r, quote, evidence, whole))
-    kept.sort(key=lambda k: k[0])
+    kept.sort(key=lambda k: (k[0], k[1].kind is RequirementKind.NUMERIC))
 
     out = []
     for n, (start, r, quote, evidence, whole) in enumerate(kept, 1):
         rid = _unique(base_id if len(kept) == 1 else f"{base_id}-{n}", used)
         used.add(rid)
         options = _options(unit, start, start + len(quote))
-        fields, problems = _checked(r, quote, unit.text, bool(options))
+        fields, problems, rule = _checked(r, quote, unit.text, bool(options))
+        if rule:
+            rules[rid] = rule
         out.append(
             Requirement(
                 requirement_id=rid,
@@ -346,7 +361,7 @@ def _from_unit(
 
 def _same_unit(unit: str, quote: str) -> bool:
     """True if a number in the quote has this unit, even spelled differently (A, amperes)."""
-    if re.search(r"[0-9][ ]?" + re.escape(unit) + r"(?![A-Za-z])", quote):
+    if re.search(r"[0-9][ -]?" + re.escape(unit) + r"(?![A-Za-z])", quote):
         return True
     try:
         wanted = _UNITS.Unit(unit)
@@ -386,13 +401,13 @@ def _checked(r: ExtractedRequirement, quote: str, unit_text: str, open_options: 
 
     current = r.current_type
     if current and not re.search(rf"(?<![a-z])(v?{current})(?![a-z])", quote, re.I):
-        problems.append(f"current type '{current}' is not in the quote and was removed")
-        current = None
+        current = None  # removed without review: validators fill it from project_defaults
     basis = MeasurementBasis(
         voltage_v=stated(r.voltage_v, "voltage", (1, 1000)) or None,
         duration_s=stated(r.duration_s, "duration", (1, 1 / 1000, 1 / 60, 60)) or None,
         current_type=current,
-        frequency_hz=stated(r.frequency_hz, "frequency") or None,
+        # also filled from project_defaults, so removing it needs no review
+        frequency_hz=r.frequency_hz if r.frequency_hz in numbers else None,
         test_standard=words(r.test_standard, "test standard"),
         rating_term=words(r.rating_term, "rating name"),
     )
@@ -406,11 +421,16 @@ def _checked(r: ExtractedRequirement, quote: str, unit_text: str, open_options: 
     if unit and not _same_unit(unit, quote):
         problems.append(f"unit '{unit}' is not in the quote and was removed")
         unit = None
-    if kind is RequirementKind.NUMERIC and comparator is Comparator.EQUAL:
-        problems.append("the limit was read as an exact value; confirm whether more is acceptable")
+    rule = None
     if kind is RequirementKind.NUMERIC:
+        names = [n for n in (basis.rating_term, r.subject) if n]
+        comparator, rule, unsure = limits.decide(quote, names, low, high, comparator)
+        if unsure and comparator:
+            problems.append(f"confirm the limit is '{comparator.value}'; the spec does not say")
         if comparator is Comparator.MINIMUM and low is None:
             low = high
+        if comparator is Comparator.EQUAL:
+            low, high = (high if low is None else low), (low if high is None else high)
         if comparator is Comparator.MAXIMUM and high is None:
             high = low
         needed = {
@@ -423,7 +443,7 @@ def _checked(r: ExtractedRequirement, quote: str, unit_text: str, open_options: 
             kind = RequirementKind.QUALITATIVE
             problems.append("a number is required but its limit could not be confirmed")
     if kind is not RequirementKind.NUMERIC:
-        comparator = None
+        comparator = rule = None
 
     value = StatedValue(
         value_text=words(r.value_text, "value text"),
@@ -436,10 +456,11 @@ def _checked(r: ExtractedRequirement, quote: str, unit_text: str, open_options: 
     fields = {
         "kind": kind,
         "comparator": comparator,
+        "tolerance_pct": limits.tolerance_pct(quote) if rule else None,
         "value": None if value == StatedValue() else value,
         "condition": words(r.condition, "condition", unit_text),
     }
-    return fields, problems
+    return fields, problems, rule
 
 
 # ---- run totals --------------------------------------------------------------------------

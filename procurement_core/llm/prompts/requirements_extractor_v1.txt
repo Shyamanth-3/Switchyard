@@ -6,6 +6,8 @@ requires nothing by itself (for example "Provide the following:").
 
 Return one result per atomic requirement: one thing a reviewer could check on its own. Split a
 sentence that requires several different things, and split separate sentences.
+If a sentence asks for a thing and also gives a number for it, return two results: first the
+feature, then the numeric one. Their quotes may overlap.
 
 "CONTEXT" lines explain the paragraph. Never quote from them or take values from them.
 
