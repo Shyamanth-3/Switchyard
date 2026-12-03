@@ -2,9 +2,10 @@
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Annotated
 
 from pydantic import Field, SecretStr, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -12,6 +13,8 @@ class Settings(BaseSettings):
 
     # None lets ingest, tests and the UI run without a key. The LLM client must fail clearly.
     llm_model: str | None = None
+    # Comma-separated. Tried in order when a model is overloaded or times out.
+    llm_fallback_models: Annotated[list[str], NoDecode] = Field(default_factory=list)
     gemini_api_key: SecretStr | None = None
     llm_api_key: SecretStr | None = None  # any other provider
     llm_api_base: str | None = None
@@ -33,6 +36,13 @@ class Settings(BaseSettings):
     langfuse_public_key: SecretStr | None = None
     langfuse_secret_key: SecretStr | None = None
     langfuse_host: str | None = None
+
+    @field_validator("llm_fallback_models", mode="before")
+    @classmethod
+    def _split_models(cls, value):
+        if isinstance(value, str):
+            return [m.strip() for m in value.split(",") if m.strip()]
+        return value
 
     @field_validator("llm_model")
     @classmethod

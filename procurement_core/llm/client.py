@@ -1,21 +1,30 @@
 """LiteLLM wrapper. The provider is chosen only by settings.
 
-Rules for lane CC-2:
-- Ask for JSON and check it with Pydantic. Use native structured output when available.
-- On a validation error, retry with that error in the prompt (llm_validation_retries).
-- Limit requests per minute and per day. Back off exponentially on 429 / RESOURCE_EXHAUSTED.
-- An exhausted daily quota returns LLM_UNAVAILABLE, which is retryable. Never crash.
-- Cache responses on disk by model and prompt hash, unless llm_cache_enabled is false.
+Every call is traced here, so a caller cannot forget it and failed calls are counted too.
 """
 
+import hashlib
+import json
+import os
+import random
+import re
+import time
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Generic, TypeVar
+from pathlib import Path
+from threading import Lock
+from typing import Any, Generic, TypeVar
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError, ValidationInfo, model_validator
 
-from procurement_core.schemas.common import Failure, RunStats
+from procurement_core.config import Settings, get_settings
+from procurement_core.observability.tracing import record
+from procurement_core.schemas.common import ErrorCode, ErrorDetail, Failure, RunStats
 
 T = TypeVar("T", bound=BaseModel)
+R = TypeVar("R", bound=BaseModel)
+
+_lock = Lock()
 
 
 @dataclass(frozen=True)
@@ -26,11 +35,340 @@ class LLMResponse(Generic[T]):
     from_cache: bool
 
 
+class BatchItem(BaseModel, Generic[R]):
+    id: str
+    results: list[R]
+
+
+class BatchOutput(BaseModel, Generic[R]):
+    """Several items answered in one call. Each item must be answered exactly once."""
+
+    items: list[BatchItem[R]]
+
+    @model_validator(mode="after")
+    def _every_item_once(self, info: ValidationInfo):
+        expected = (info.context or {}).get("ids")
+        got = [i.id for i in self.items]
+        if expected is not None and sorted(got) != sorted(expected):
+            raise ValueError(f"return each id exactly once: {expected}; got {got}")
+        return self
+
+
+@dataclass(frozen=True)
+class BatchResult(Generic[T]):
+    ids: list[str]
+    response: LLMResponse[T] | Failure
+
+
+class _RequestLog:
+    """Request times kept on disk, so the daily limit survives a restart.
+
+    The day is a rolling 24 hours, which works for any provider's reset time.
+    """
+
+    # ponytail: safe across threads, not across processes; use a file lock if that matters
+    def __init__(self, path: Path, model: str, now: Callable[[], float]) -> None:
+        self.path, self.model, self.now = path, model, now
+
+    def reserve(self, per_minute: int | None, per_day: int | None) -> float | None:
+        """Record a request and return 0, or return seconds to wait. None means daily limit hit."""
+        with _lock:
+            try:
+                log = json.loads(self.path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                log = {}
+            now = self.now()
+            mine = [t for t in log.get(self.model, []) if t > now - 86400]
+            # The limits are hard caps on all models together, so a fallback cannot exceed them.
+            times = sorted(t for used in log.values() for t in used if t > now - 86400)
+            if per_day is not None and len(times) >= per_day:
+                return None
+            recent = [t for t in times if t > now - 60]
+            if per_minute is not None and len(recent) >= per_minute:
+                return recent[-per_minute] + 60 - now
+            log[self.model] = [*mine, now]
+            self._write(log)
+            return 0.0
+
+    def _write(self, log: dict) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        temp = self.path.with_suffix(".tmp")
+        temp.write_text(json.dumps(log), encoding="utf-8")
+        temp.replace(self.path)
+
+
 class LLMClient:
     """The model comes only from the LLM_MODEL setting."""
 
+    def __init__(
+        self,
+        settings: Settings | None = None,
+        *,
+        sleep: Callable[[float], None] = time.sleep,
+        now: Callable[[], float] = time.time,
+    ) -> None:
+        self.settings = settings or get_settings()
+        self._sleep, self._now = sleep, now
+
     def complete(
-        self, *, system: str, user: str, schema: type[T], trace_id: str
+        self,
+        *,
+        system: str,
+        user: str,
+        schema: type[T],
+        trace_id: str,
+        run_id: str | None = None,
+        step: str = "llm",
+        context: dict[str, Any] | None = None,
     ) -> LLMResponse[T] | Failure:
-        """Return output checked against schema, or a Failure."""
-        raise NotImplementedError
+        """Return output checked against schema, or a Failure.
+
+        `context` is passed to the schema's Pydantic validators.
+        """
+        call = _Call(self, system, user, schema, trace_id, context)
+        result = call.run()
+        stats = call.stats()
+        error = result.error.code.value if isinstance(result, Failure) else None
+        from_cache = isinstance(result, LLMResponse) and result.from_cache
+        answered = call.model if isinstance(result, LLMResponse) else None
+        record(
+            trace_id,
+            run_id or trace_id,
+            step,
+            stats,
+            call.requests,
+            from_cache,
+            error,
+            model_answered=answered,
+        )
+        return result
+
+    def complete_batches(
+        self,
+        *,
+        system: str,
+        items: dict[str, str],
+        schema: type[R],
+        size: int,
+        trace_id: str,
+        run_id: str | None = None,
+        step: str = "llm",
+    ) -> list[BatchResult[BatchOutput[R]]]:
+        """Send up to `size` items per call. `schema` describes one result of one item."""
+        ids = list(items)
+        out = []
+        for start in range(0, len(ids), size):
+            chunk = ids[start : start + size]
+            response = self.complete(
+                system=system,
+                user=json.dumps([{"id": i, "content": items[i]} for i in chunk], indent=1),
+                schema=BatchOutput[schema],
+                trace_id=trace_id,
+                run_id=run_id,
+                step=step,
+                context={"ids": chunk},
+            )
+            out.append(BatchResult(chunk, response))
+        return out
+
+
+@dataclass(frozen=True)
+class _Outage:
+    code: ErrorCode
+    message: str
+    try_next: bool
+    hint: float = 0.0  # seconds the provider asked us to wait
+
+
+class _Call:
+    """One complete() call with its running totals."""
+
+    def __init__(self, client, system, user, schema, trace_id, context) -> None:
+        self.client, self.settings = client, client.settings
+        self.system, self.user, self.schema = system, user, schema
+        self.trace_id, self.context = trace_id, context
+        self.models = list(
+            dict.fromkeys(
+                m for m in [self.settings.llm_model, *self.settings.llm_fallback_models] if m
+            )
+        )
+        self.model = self.settings.llm_model
+        self.tried: list[str] = []
+        self.requests = self.input_tokens = self.output_tokens = 0
+        self.cost: float | None = 0.0
+        self.started = time.monotonic()
+
+    def stats(self) -> RunStats:
+        """`models` lists every model sent a request, or the one whose answer was cached."""
+        return RunStats(
+            models=self.tried,
+            input_tokens=self.input_tokens,
+            output_tokens=self.output_tokens,
+            cost_usd=self.cost,
+            latency_seconds=time.monotonic() - self.started,
+        )
+
+    def fail(self, code: ErrorCode, message: str) -> Failure:
+        return Failure(error=ErrorDetail(code=code, message=message, trace_id=self.trace_id))
+
+    def run(self) -> LLMResponse | Failure:
+        s = self.settings
+        if not s.llm_model:
+            return self.fail(ErrorCode.INVALID_INPUT, "LLM_MODEL is not set")
+        for model in self.models:
+            if self.key(model) is None and self.api_base(model) is None:
+                return self.fail(ErrorCode.INVALID_INPUT, f"no API key is set for {model}")
+
+        self.schema_json = self.schema.model_json_schema()
+        for model in self.models if s.llm_cache_enabled else []:
+            try:
+                value = self.parse(self.cache_file(model).read_text(encoding="utf-8"))
+            except (ValidationError, OSError):
+                continue  # absent, stale or damaged
+            self.model, self.tried = model, [model]
+            return LLMResponse(value, self.stats(), 0, True)
+
+        os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")  # no download at import
+        import litellm  # slow, so only when a request is needed
+
+        litellm.suppress_debug_info = True
+        messages = [
+            {"role": "system", "content": self.system},
+            {"role": "user", "content": self.user},
+        ]
+        error = ""
+        for _ in range(s.llm_validation_retries + 1):
+            reply = self.request(litellm, messages)
+            if isinstance(reply, Failure):
+                return reply
+            try:
+                value = self.parse(reply)
+            except ValidationError as e:
+                problems = e.errors(include_url=False, include_input=False, include_context=False)
+                error = json.dumps(problems, default=str)[:2000]
+                messages = messages[:2] + [
+                    {"role": "assistant", "content": reply or "(empty)"},
+                    {"role": "user", "content": f"Invalid output. Fix and resend all: {error}"},
+                ]
+                continue
+            if s.llm_cache_enabled:
+                self.save(self.cache_file(self.model), reply)
+            return LLMResponse(value, self.stats(), self.requests, False)
+        return self.fail(
+            ErrorCode.LLM_UNAVAILABLE, f"model output never matched the schema: {error[:500]}"
+        )
+
+    def parse(self, text: str) -> BaseModel:
+        text = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", text)
+        return self.schema.model_validate_json(text, context=self.context)
+
+    @staticmethod
+    def save(path: Path, text: str) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temp = path.with_suffix(".tmp")
+        temp.write_text(text, encoding="utf-8")
+        temp.replace(path)
+
+    def key(self, model: str):
+        s = self.settings
+        return s.gemini_api_key if model.startswith("gemini/") else s.llm_api_key
+
+    def api_base(self, model: str) -> str | None:
+        """LLM_API_BASE belongs to the main model's provider, so no other provider gets it."""
+        same = model.partition("/")[0] == self.settings.llm_model.partition("/")[0]
+        return self.settings.llm_api_base if same else None
+
+    def cache_file(self, model: str) -> Path:
+        parts = [model, self.api_base(model), self.system, self.user, self.schema_json]
+        digest = hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
+        return self.settings.llm_cache_dir / f"{digest}.json"
+
+    def options(self, litellm, model: str, messages: list[dict]) -> dict:
+        key = self.key(model)
+        options = {
+            "model": model,
+            "messages": messages,
+            "api_key": key.get_secret_value() if key else None,
+            "api_base": self.api_base(model),
+            "timeout": self.settings.llm_timeout_seconds,
+            "num_retries": 0,  # retries are counted and limited here
+        }
+        if litellm.supports_response_schema(model=model):
+            options["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {"name": "output", "schema": self.schema_json},
+            }
+        else:
+            system = self.system + "\nReturn only JSON that matches this schema:\n"
+            system += json.dumps(self.schema_json)
+            options["messages"] = [{"role": "system", "content": system}, *messages[1:]]
+        return options
+
+    def request(self, litellm, messages: list[dict]) -> str | Failure:
+        """Send one request. Outages move to the next model; a full round then backs off."""
+        s = self.settings
+        # Start with the model that answered last, so a correction goes to the same model.
+        models = [self.model, *(m for m in self.models if m != self.model)]
+        for attempt in range(s.llm_max_retries + 1):
+            hint = 0.0
+            for model in models:
+                result = self.send(litellm, model, messages)
+                if not isinstance(result, _Outage):
+                    return result
+                hint = max(hint, result.hint)
+                if not result.try_next:  # a rate limit waits for the same model
+                    break
+            if attempt < s.llm_max_retries:
+                self.client._sleep(max(2**attempt + random.random(), hint))
+        return self.fail(result.code, result.message)
+
+    def send(self, litellm, model: str, messages: list[dict]) -> "str | Failure | _Outage":
+        s = self.settings
+        log = _RequestLog(s.cache_dir / "llm_requests.json", model, self.client._now)
+        while wait := log.reserve(s.llm_requests_per_minute, s.llm_requests_per_day):
+            self.client._sleep(wait)
+        if wait is None:
+            return self.fail(ErrorCode.LLM_UNAVAILABLE, "LLM_REQUESTS_PER_DAY reached")
+        self.requests += 1
+        if model not in self.tried:
+            self.tried.append(model)
+        try:
+            response = litellm.completion(**self.options(litellm, model, messages))
+        except litellm.Timeout:
+            return _Outage(ErrorCode.TIMEOUT, f"{model} timed out", True)
+        except litellm.RateLimitError as e:
+            # Read only for quota hints: provider messages can contain URLs with keys.
+            text = str(e)
+            if re.search(r"per\s*day", text, re.I):
+                return self.fail(ErrorCode.LLM_UNAVAILABLE, "provider daily quota exhausted")
+            found = re.search(r'retryDelay"?\s*:\s*"?(\d+(?:\.\d+)?)s', text)
+            hint = float(found[1]) if found else 0.0
+            message = "provider rate limit or quota reached"
+            return _Outage(ErrorCode.LLM_UNAVAILABLE, message, False, hint)
+        except (
+            litellm.ServiceUnavailableError,
+            litellm.InternalServerError,
+            litellm.APIConnectionError,
+        ) as e:
+            message = f"{model} unavailable ({type(e).__name__})"
+            return _Outage(ErrorCode.LLM_UNAVAILABLE, message, True)
+        except Exception as e:  # bad key, unknown model, rejected request
+            return self.fail(
+                ErrorCode.INVALID_INPUT, f"{model} rejected the request ({type(e).__name__})"
+            )
+        self.model = model
+        self.count(litellm, response)
+        return response.choices[0].message.content or ""
+
+    def count(self, litellm, response) -> None:
+        usage = getattr(response, "usage", None)
+        self.input_tokens += getattr(usage, "prompt_tokens", 0) or 0
+        self.output_tokens += getattr(usage, "completion_tokens", 0) or 0
+        try:
+            price = litellm.completion_cost(response, model=self.model)
+        except Exception:  # unknown price is reported as unknown, never as zero
+            price = None
+        if price is None or self.cost is None:
+            self.cost = None
+        else:
+            self.cost += price
