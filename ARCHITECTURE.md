@@ -259,15 +259,17 @@ class Evidence(BaseModel):
     page: int
     bbox: BBox | None
     section_path: str | None
-    table_ref: TableRef | None        # table id + row/col for tabular values
+    table_ref: TableRef | None  # table id + row/col for tabular values
     quote: str
-    verified: bool                    # quote found in normalized parsed text
+    verified: bool  # quote found in normalized parsed text
+
 
 class ValidationResult(BaseModel):
     outcome: Literal["pass", "fail", "not_comparable", "insufficient_data"]
-    reason: str                       # e.g. "rating stated at 600 V, spec basis is 480 V"
+    reason: str  # e.g. "rating stated at 600 V, spec basis is 480 V"
     required: str | None
     provided: str | None
+
 
 class ComplianceFinding(BaseModel):
     requirement_id: str
@@ -277,7 +279,7 @@ class ComplianceFinding(BaseModel):
     validation: ValidationResult | None
     confidence: float
     needs_human_review: bool
-    review_hint: str | None           # exactly what a human should check, and where
+    review_hint: str | None  # exactly what a human should check, and where
 ```
 
 ### Envelopes (every tool, every endpoint)
@@ -285,21 +287,23 @@ class ComplianceFinding(BaseModel):
 class ErrorCode(str, Enum):
     UNSUPPORTED_FORMAT = "UNSUPPORTED_FORMAT"
     PARSE_FAILED = "PARSE_FAILED"
-    PAGE_UNREADABLE = "PAGE_UNREADABLE"          # usually a warning, not an error
+    PAGE_UNREADABLE = "PAGE_UNREADABLE"  # usually a warning, not an error
     INSUFFICIENT_EVIDENCE = "INSUFFICIENT_EVIDENCE"  # whole request unanswerable only
     INVALID_INPUT = "INVALID_INPUT"
     RESOURCE_NOT_FOUND = "RESOURCE_NOT_FOUND"
-    LLM_UNAVAILABLE = "LLM_UNAVAILABLE"          # retryable
-    TIMEOUT = "TIMEOUT"                          # retryable
+    LLM_UNAVAILABLE = "LLM_UNAVAILABLE"  # retryable
+    TIMEOUT = "TIMEOUT"  # retryable
+
 
 class Success(BaseModel, Generic[T]):
     success: Literal[True] = True
     data: T
-    warnings: list[Warning] = []      # e.g. PAGE_UNREADABLE with affected_requirement_ids
+    warnings: list[Warning] = []  # e.g. PAGE_UNREADABLE with affected_requirement_ids
+
 
 class Failure(BaseModel):
     success: Literal[False] = False
-    error: ErrorDetail                # code, message, retryable, details, trace_id
+    error: ErrorDetail  # code, message, retryable, details, trace_id
 ```
 Discriminated union on `success`. A deviation is **never** an error.
 
@@ -307,9 +311,18 @@ Discriminated union on `success`. A deviation is **never** an error.
 
 ## 8. Specialist pipelines
 
+### 8.0 Parser routing
+Route by document type, not by detecting tables on each page:
+- **Spec:** PyMuPDF text only. Find sections by regex on CSI numbering (`PART n`, `n.n`, `n.n.n`). Skip the table of contents.
+- **Datasheet, submittal or bid:** Docling. A datasheet is stored with type `submittal`.
+- **Any page with little or no text (a scan):** Docling with OCR, for every document type.
+
+Load Docling models once per process, at API or MCP server startup, never per request.
+The parse cache is unchanged. The config hash must include the route and the OCR setting.
+
 ### 8.1 Requirement extraction
-Spec → Docling sections → atomic requirements, focusing on Part 2 (Products) and §1.4 (Submittals).
-Each requirement has a `kind` (numeric with unit / standard reference / feature present / document required / commercial), a value, a unit, a **measurement basis** (voltage, duration, AC/DC, test standard) and a citation.
+Spec → sections (§8.0) → atomic requirements, focusing on Part 2 (Products) and §1.4 (Submittals).
+Each requirement has a `kind` (numeric with unit / standard reference / feature present / document required / commercial / qualitative), a value, a unit, a **measurement basis** (voltage, duration, AC/DC, test standard) and a citation.
 
 ### 8.2 Compliance
 For each requirement:

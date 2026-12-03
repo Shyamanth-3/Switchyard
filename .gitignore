@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+*.db
+*.db-*
+data/cache/
+data/files/
+data/traces/
+# Third-party PDFs are never committed (copyright); see data/sources/SOURCES.md.
+data/sources/downloads/
+data/sources/*.pdf
+!data/sources/UFGS 26 23 00.pdf
