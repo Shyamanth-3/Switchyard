@@ -56,7 +56,7 @@ def test_expected_issue_outcomes_and_missing_attachment():
         "08-amperes": ("2.2.3-a", "deviates"),
         "09-range-fail": ("2.2.1-c", "deviates"),
         "10-range-pass": ("2.2.1-c", "complies"),
-        "14-missing-document": ("1.4-sd06-design", "missing"),
+        "14-missing-document": ("1.4-sd06-switchgear-design-tests", "missing"),
         "15-basis-unstated": ("2.2.1-c", "insufficient_data"),
         "17-range-crossing": ("2.2.1-c", "insufficient_data"),
     }

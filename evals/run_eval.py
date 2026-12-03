@@ -8,6 +8,7 @@ from time import perf_counter
 
 from evals.citations import collect_evidence, verifies
 from evals.generators.artifacts import readback
+from evals.matching import match_requirements
 from evals.models import GroundTruth, Prediction
 from procurement_core.schemas.bids import ScopeStatus
 from procurement_core.schemas.common import Failure, Success
@@ -59,7 +60,8 @@ def unique_map(items, key, status) -> dict:
 
 def evaluate(paths: list[Path], adapter) -> dict:
     expected, predicted, scope_expected, scope_predicted = {}, {}, {}, {}
-    citation_count = invented = requests = extracted = extraction_expected = 0
+    citation_count = invented = requests = 0
+    extraction = {}
     failures = []
     start = perf_counter()
     for path in paths:
@@ -69,7 +71,8 @@ def evaluate(paths: list[Path], adapter) -> dict:
         scope_expected.update(
             {(case_id, c.bid_id, c.scope_item_id): c.status for c in truth.comparison.cells}
         )
-        extraction_expected += len(truth.requirements.requirements)
+        keys = truth.requirements.requirements
+        extraction[case_id] = {"matched": 0, "missed": len(keys), "unscored": 0}
         # Reopen files; stale reference text or a forged verified flag cannot validate a quote.
         reference = {did: readback(ROOT / filename) for did, filename in truth.input.files.items()}
         result = adapter(truth.input.model_copy(deep=True))
@@ -78,12 +81,24 @@ def evaluate(paths: list[Path], adapter) -> dict:
             continue
         result = Success[Prediction].model_validate(result).data
         requests += result.llm_requests
-        extracted += len(result.requirements)
+        matches = match_requirements(keys, result.requirements)
+        extraction[case_id] = {
+            "matched": len(matches),
+            "missed": len(keys) - len(matches),
+            "unscored": len(result.requirements) - len(matches),
+        }
+        # Findings follow their requirement; those for unscored requirements are not scored.
+        target = {r.requirement_id: matches.get(i) for i, r in enumerate(result.requirements)}
+        findings = [
+            (f, target.get(f.requirement_id, f.requirement_id))
+            for f in result.findings
+            if target.get(f.requirement_id, f.requirement_id) is not None
+        ]
         predicted.update(
             unique_map(
-                result.findings,
-                lambda f, cid=case_id: (cid, f.requirement_id),
-                lambda f: f.status,
+                findings,
+                lambda pair, cid=case_id: (cid, pair[1]),
+                lambda pair: pair[0].status,
             )
         )
         scope_predicted.update(
@@ -108,8 +123,11 @@ def evaluate(paths: list[Path], adapter) -> dict:
         "llm_requests_used": requests if not failures else None,
         "latency_seconds": perf_counter() - start,
         "extraction": {
-            "emitted_requirements": extracted,
-            "expected_requirements": extraction_expected,
+            "overall": {
+                name: sum(case[name] for case in extraction.values())
+                for name in ("matched", "missed", "unscored")
+            },
+            "per_case": extraction,
         },
         "failures": failures,
     }

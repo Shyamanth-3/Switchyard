@@ -18,7 +18,7 @@
       "2.2.7-c",
       "2.2.1-f",
       "2.2.3-d",
-      "1.4-sd06-design"
+      "1.4-sd06-switchgear-design-tests"
     ],
     "files": {
       "alpha-spec": "data/demo_project/project_alpha_spec.pdf",
@@ -103,7 +103,7 @@
         "scope_item_id": "design-tests",
         "description": "Design-test documentation",
         "requirement_ids": [
-          "1.4-sd06-design"
+          "1.4-sd06-switchgear-design-tests"
         ]
       }
     ]
@@ -112,10 +112,10 @@
     {
       "issue": "missing_document",
       "target_ids": [
-        "1.4-sd06-design"
+        "1.4-sd06-switchgear-design-tests"
       ],
       "expected": "missing",
-      "description": "1.4-sd06-design: missing; Required statement or attachment omitted.",
+      "description": "1.4-sd06-switchgear-design-tests: missing; Required statement or attachment omitted.",
       "synthetic": true
     }
   ],
@@ -373,7 +373,7 @@
         "confidence": 1.0,
         "needs_human_review": false,
         "review_hint": null,
-        "requirement_id": "1.4-sd06-design",
+        "requirement_id": "1.4-sd06-switchgear-design-tests",
         "spec_document_id": "alpha-spec",
         "paragraph": "1.4",
         "kind": "document",
@@ -698,9 +698,9 @@
       {
         "confidence": 1.0,
         "needs_human_review": true,
-        "review_hint": "Review 1.4-sd06-design against submitted package: No required statement/document in the submitted package.",
-        "finding_id": "14-missing-document:1.4-sd06-design",
-        "requirement_id": "1.4-sd06-design",
+        "review_hint": "Review 1.4-sd06-switchgear-design-tests against submitted package: No required statement/document in the submitted package.",
+        "finding_id": "14-missing-document:1.4-sd06-switchgear-design-tests",
+        "requirement_id": "1.4-sd06-switchgear-design-tests",
         "requirement_kind": "document",
         "submittal_document_ids": [
           "submittal-a"
@@ -759,7 +759,7 @@
         "scope_item_id": "design-tests",
         "description": "Design-test documentation",
         "requirement_ids": [
-          "1.4-sd06-design"
+          "1.4-sd06-switchgear-design-tests"
         ]
       }
     ],

@@ -63,7 +63,15 @@ Paths are under `procurement_core/` unless they start with another top-level fol
 - Outputs must show a `user_assumption` as "User assumption".
 - LLMs never decide commercial requirements, but may extract exclusions with verified quotes.
 - Page numbers start at 1. Boxes are PDF points from the top-left corner.
-- Spec requirement IDs use the paragraph number when there is one, such as `2.2.3-a`.
+- Spec requirement IDs follow these rules:
+  - Lettered paragraph, one requirement: `<para>-<letter>`, e.g. `2.2.3-a`.
+  - Lettered paragraph, several: `<para>-<letter>-<n>`, n from 1 in text order, e.g. `2.2.3-a-1`.
+  - Unlettered paragraph: `<para>`, or `<para>-<n>` when it holds several.
+  - Required-document item (e.g. the §1.4 submittal list): `<section>-<code>-<slug>`, e.g.
+    `1.4-sd06-switchgear-design-tests`. `code` is the submittal code in lowercase. With no code, omit
+    it and its hyphen. `slug` is the item title in lowercase ASCII; each run of non-alphanumeric
+    characters becomes one `-`; trim it and cut at a word boundary to at most 60 characters. A
+    duplicate slug in the same section gets `-2`, `-3` in text order.
 - UFGS is a guide spec. The requirement extractor skips spec-writer NOTE blocks. Unchosen bracketed
   options go in `unresolved_options`. The demo uses a "Project Alpha" spec with options chosen,
   made by the data lane.

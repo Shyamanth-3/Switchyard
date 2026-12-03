@@ -131,7 +131,7 @@ def requirements(parsed: dict) -> RequirementSet:
             None,
         ),
         (
-            "1.4-sd06-design",
+            "1.4-sd06-switchgear-design-tests",
             "1.4",
             "document",
             "design test report",
@@ -291,7 +291,7 @@ SCOPE = [
     ScopeItem(
         scope_item_id="design-tests",
         description="Design-test documentation",
-        requirement_ids=["1.4-sd06-design"],
+        requirement_ids=["1.4-sd06-switchgear-design-tests"],
     ),
 ]
 

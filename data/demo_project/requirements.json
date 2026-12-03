@@ -249,7 +249,7 @@
       "confidence": 1.0,
       "needs_human_review": false,
       "review_hint": null,
-      "requirement_id": "1.4-sd06-design",
+      "requirement_id": "1.4-sd06-switchgear-design-tests",
       "spec_document_id": "alpha-spec",
       "paragraph": "1.4",
       "kind": "document",
