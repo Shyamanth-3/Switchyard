@@ -1,0 +1,20 @@
+{
+  "cases": [
+    "01-baseline/ground_truth.json",
+    "02-wrong-rating/ground_truth.json",
+    "03-voltage-basis/ground_truth.json",
+    "04-duration-basis/ground_truth.json",
+    "05-missing-feature/ground_truth.json",
+    "06-footnote/ground_truth.json",
+    "07-kaic/ground_truth.json",
+    "08-amperes/ground_truth.json",
+    "09-range-fail/ground_truth.json",
+    "10-range-pass/ground_truth.json",
+    "11-split-table/ground_truth.json",
+    "12-omitted-scope/ground_truth.json",
+    "13-alternate/ground_truth.json",
+    "14-missing-document/ground_truth.json",
+    "15-basis-unstated/ground_truth.json",
+    "16-compound/ground_truth.json"
+  ]
+}

@@ -1,0 +1,1493 @@
+{
+  "input": {
+    "case_id": "03-voltage-basis",
+    "project_id": "project-alpha",
+    "spec_document_id": "alpha-spec",
+    "submittal_document_ids": [
+      "submittal-a",
+      "design-tests"
+    ],
+    "bid_document_ids": [
+      "bid-a-pdf",
+      "bid-b-xlsx"
+    ],
+    "scored_requirement_ids": [
+      "2.2.1-c",
+      "2.2.1-g",
+      "2.2.3-a",
+      "2.2.6-a",
+      "2.2.7-c",
+      "2.2.1-f",
+      "2.2.3-d",
+      "1.4-sd06-design"
+    ],
+    "files": {
+      "alpha-spec": "data/demo_project/project_alpha_spec.pdf",
+      "submittal-a": "evals/dev/03-voltage-basis/submittal.pdf",
+      "design-tests": "evals/dev/03-voltage-basis/design_tests.pdf",
+      "bid-a-pdf": "evals/dev/03-voltage-basis/bid_a.pdf",
+      "bid-b-xlsx": "evals/dev/03-voltage-basis/bid_b.xlsx"
+    },
+    "documents": [
+      {
+        "document_id": "alpha-spec",
+        "project_id": "project-alpha",
+        "vendor_id": null,
+        "document_type": "spec",
+        "sha256": "6d2fba57ceebc4fc1f37ab99e1f89fb7171d3caac64d2e665162f5f28c8acd4b",
+        "filename": "project_alpha_spec.pdf",
+        "version": 1,
+        "revision_label": null,
+        "supersedes_document_id": null,
+        "page_count": 18,
+        "parser_version": "eval-reference-pymupdf-v1",
+        "ingested_at": "2026-12-03T00:00:00Z"
+      },
+      {
+        "document_id": "submittal-a",
+        "project_id": "project-alpha",
+        "vendor_id": "vendor-a",
+        "document_type": "submittal",
+        "sha256": "4c112588f3ff8a86a9881414f2ec463a7baa34cb9eefce01c7f97798fb919a1f",
+        "filename": "submittal.pdf",
+        "version": 1,
+        "revision_label": null,
+        "supersedes_document_id": null,
+        "page_count": 1,
+        "parser_version": "eval-reference-pymupdf-v1",
+        "ingested_at": "2026-12-03T00:00:00Z"
+      },
+      {
+        "document_id": "design-tests",
+        "project_id": "project-alpha",
+        "vendor_id": "vendor-a",
+        "document_type": "submittal",
+        "sha256": "9a4452f7cebd2f79efcc6bd978395f727f176133efdd9cb31cbfa6d9e9ec2dc6",
+        "filename": "design_tests.pdf",
+        "version": 1,
+        "revision_label": null,
+        "supersedes_document_id": null,
+        "page_count": 1,
+        "parser_version": "eval-reference-pymupdf-v1",
+        "ingested_at": "2026-12-03T00:00:00Z"
+      },
+      {
+        "document_id": "bid-a-pdf",
+        "project_id": "project-alpha",
+        "vendor_id": "vendor-a",
+        "document_type": "bid",
+        "sha256": "0b651432ffb9af90d34672c1e7bf876e0fc35f2b5677dfbf6ea560b096be5fd4",
+        "filename": "bid_a.pdf",
+        "version": 1,
+        "revision_label": null,
+        "supersedes_document_id": null,
+        "page_count": 1,
+        "parser_version": "eval-reference-pymupdf-v1",
+        "ingested_at": "2026-12-03T00:00:00Z"
+      },
+      {
+        "document_id": "bid-b-xlsx",
+        "project_id": "project-alpha",
+        "vendor_id": "vendor-b",
+        "document_type": "bid",
+        "sha256": "0908390f069dc2dbaf31ea4eff5308f4fd2884297082e1a9249eb9ef8dc38488",
+        "filename": "bid_b.xlsx",
+        "version": 1,
+        "revision_label": null,
+        "supersedes_document_id": null,
+        "page_count": 0,
+        "parser_version": "eval-reference-openpyxl-v1",
+        "ingested_at": "2026-12-03T00:00:00Z"
+      }
+    ],
+    "scope": [
+      {
+        "scope_item_id": "switchgear",
+        "description": "Switchgear assembly",
+        "requirement_ids": [
+          "2.2.1-c"
+        ]
+      },
+      {
+        "scope_item_id": "remote-racking",
+        "description": "Remote racking mechanism",
+        "requirement_ids": [
+          "2.2.6-a"
+        ]
+      },
+      {
+        "scope_item_id": "design-tests",
+        "description": "Design-test documentation",
+        "requirement_ids": [
+          "1.4-sd06-design"
+        ]
+      }
+    ]
+  },
+  "seeds": [
+    {
+      "issue": "voltage_basis",
+      "target_ids": [
+        "2.2.1-c"
+      ],
+      "expected": "not_comparable",
+      "description": "2.2.1-c: not_comparable; SCCR voltage basis differs from required 480 V.",
+      "synthetic": true
+    }
+  ],
+  "synthetic_requirement_ids": [
+    "2.2.1-g"
+  ],
+  "requirements": {
+    "run_id": "alpha-requirements",
+    "trace_id": "alpha-requirements",
+    "actions": [],
+    "stats": {
+      "models": [],
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_seconds": 0.0
+    },
+    "spec_document_id": "alpha-spec",
+    "requirements": [
+      {
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "review_hint": null,
+        "requirement_id": "2.2.1-c",
+        "spec_document_id": "alpha-spec",
+        "paragraph": "2.2.1",
+        "kind": "numeric",
+        "subject": "assembly SCCR",
+        "text": "Short-circuit current rating: 100000 rms symmetrical amperes",
+        "value": {
+          "value_text": null,
+          "value_min": 100.0,
+          "value_max": 100.0,
+          "unit": "kA",
+          "basis": {
+            "voltage_v": 480.0,
+            "duration_s": null,
+            "current_type": "ac",
+            "frequency_hz": 60.0,
+            "test_standard": null,
+            "rating_term": "assembly SCCR",
+            "other": null
+          },
+          "standards": []
+        },
+        "comparator": "minimum",
+        "tolerance_pct": null,
+        "or_equal_allowed": false,
+        "condition": null,
+        "unresolved_options": [],
+        "evidence": {
+          "document_id": "alpha-spec",
+          "page": 7,
+          "paragraph_ref": null,
+          "bbox": null,
+          "section_path": null,
+          "table_ref": null,
+          "quote": "Short-circuit current rating: 100000 rms symmetrical amperes",
+          "verified": true
+        }
+      },
+      {
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "review_hint": null,
+        "requirement_id": "2.2.1-g",
+        "spec_document_id": "alpha-spec",
+        "paragraph": "2.2.1",
+        "kind": "numeric",
+        "subject": "short-time withstand",
+        "text": "SYNTHETIC Project Alpha addition: short-time withstand current must be at least 100 kA rms symmetrical at 480 V AC, 60 Hz, for 0.5 seconds.",
+        "value": {
+          "value_text": null,
+          "value_min": 100.0,
+          "value_max": 100.0,
+          "unit": "kA",
+          "basis": {
+            "voltage_v": 480.0,
+            "duration_s": 0.5,
+            "current_type": "ac",
+            "frequency_hz": 60.0,
+            "test_standard": null,
+            "rating_term": "short-time withstand",
+            "other": null
+          },
+          "standards": []
+        },
+        "comparator": "minimum",
+        "tolerance_pct": null,
+        "or_equal_allowed": false,
+        "condition": null,
+        "unresolved_options": [],
+        "evidence": {
+          "document_id": "alpha-spec",
+          "page": 7,
+          "paragraph_ref": null,
+          "bbox": null,
+          "section_path": null,
+          "table_ref": null,
+          "quote": "SYNTHETIC Project Alpha addition: short-time withstand current must be at least 100 kA rms symmetrical at 480 V AC, 60 Hz, for 0.5 seconds.",
+          "verified": true
+        }
+      },
+      {
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "review_hint": null,
+        "requirement_id": "2.2.3-a",
+        "spec_document_id": "alpha-spec",
+        "paragraph": "2.2.3",
+        "kind": "numeric",
+        "subject": "breaker interrupting rating",
+        "text": "short-circuit current rating of 100000 rms amperes symmetrical at 480 volts.",
+        "value": {
+          "value_text": null,
+          "value_min": 100.0,
+          "value_max": 100.0,
+          "unit": "kA",
+          "basis": {
+            "voltage_v": 480.0,
+            "duration_s": null,
+            "current_type": "ac",
+            "frequency_hz": 60.0,
+            "test_standard": null,
+            "rating_term": "breaker interrupting",
+            "other": null
+          },
+          "standards": []
+        },
+        "comparator": "minimum",
+        "tolerance_pct": null,
+        "or_equal_allowed": false,
+        "condition": null,
+        "unresolved_options": [],
+        "evidence": {
+          "document_id": "alpha-spec",
+          "page": 9,
+          "paragraph_ref": null,
+          "bbox": null,
+          "section_path": null,
+          "table_ref": null,
+          "quote": "short-circuit current rating of 100000 rms amperes symmetrical at 480 volts.",
+          "verified": true
+        }
+      },
+      {
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "review_hint": null,
+        "requirement_id": "2.2.6-a",
+        "spec_document_id": "alpha-spec",
+        "paragraph": "2.2.6",
+        "kind": "feature",
+        "subject": "remote racking",
+        "text": "Provide a remote racking mechanism",
+        "value": null,
+        "comparator": null,
+        "tolerance_pct": null,
+        "or_equal_allowed": false,
+        "condition": null,
+        "unresolved_options": [],
+        "evidence": {
+          "document_id": "alpha-spec",
+          "page": 10,
+          "paragraph_ref": null,
+          "bbox": null,
+          "section_path": null,
+          "table_ref": null,
+          "quote": "Provide a remote racking mechanism",
+          "verified": true
+        }
+      },
+      {
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "review_hint": null,
+        "requirement_id": "2.2.7-c",
+        "spec_document_id": "alpha-spec",
+        "paragraph": "2.2.7",
+        "kind": "feature",
+        "subject": "main ground-fault protection",
+        "text": "Ground fault protection: residual type sensing on the main breaker.",
+        "value": null,
+        "comparator": null,
+        "tolerance_pct": null,
+        "or_equal_allowed": false,
+        "condition": null,
+        "unresolved_options": [],
+        "evidence": {
+          "document_id": "alpha-spec",
+          "page": 10,
+          "paragraph_ref": null,
+          "bbox": null,
+          "section_path": null,
+          "table_ref": null,
+          "quote": "Ground fault protection: residual type sensing on the main breaker.",
+          "verified": true
+        }
+      },
+      {
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "review_hint": null,
+        "requirement_id": "2.2.1-f",
+        "spec_document_id": "alpha-spec",
+        "paragraph": "2.2.1",
+        "kind": "feature",
+        "subject": "service equipment labeling",
+        "text": "Equipment must be labeled suitable for use as service equipment.",
+        "value": null,
+        "comparator": null,
+        "tolerance_pct": null,
+        "or_equal_allowed": false,
+        "condition": null,
+        "unresolved_options": [],
+        "evidence": {
+          "document_id": "alpha-spec",
+          "page": 7,
+          "paragraph_ref": null,
+          "bbox": null,
+          "section_path": null,
+          "table_ref": null,
+          "quote": "Equipment must be labeled suitable for use as service equipment.",
+          "verified": true
+        }
+      },
+      {
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "review_hint": null,
+        "requirement_id": "2.2.3-d",
+        "spec_document_id": "alpha-spec",
+        "paragraph": "2.2.3",
+        "kind": "feature",
+        "subject": "relay communications",
+        "text": "Protective relay. Provide relays capable of communicating with Modbus TCP",
+        "value": null,
+        "comparator": null,
+        "tolerance_pct": null,
+        "or_equal_allowed": false,
+        "condition": null,
+        "unresolved_options": [],
+        "evidence": {
+          "document_id": "alpha-spec",
+          "page": 9,
+          "paragraph_ref": null,
+          "bbox": null,
+          "section_path": null,
+          "table_ref": null,
+          "quote": "Protective relay. Provide relays capable of communicating with Modbus TCP",
+          "verified": true
+        }
+      },
+      {
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "review_hint": null,
+        "requirement_id": "1.4-sd06-design",
+        "spec_document_id": "alpha-spec",
+        "paragraph": "1.4",
+        "kind": "document",
+        "subject": "design test report",
+        "text": "Switchgear Design Tests; G, AE",
+        "value": null,
+        "comparator": null,
+        "tolerance_pct": null,
+        "or_equal_allowed": false,
+        "condition": null,
+        "unresolved_options": [],
+        "evidence": {
+          "document_id": "alpha-spec",
+          "page": 4,
+          "paragraph_ref": null,
+          "bbox": null,
+          "section_path": null,
+          "table_ref": null,
+          "quote": "Switchgear Design Tests; G, AE",
+          "verified": true
+        }
+      }
+    ]
+  },
+  "compliance": {
+    "run_id": "03-voltage-basis",
+    "trace_id": "03-voltage-basis",
+    "actions": [],
+    "stats": {
+      "models": [],
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_seconds": 0.0
+    },
+    "spec_document_id": "alpha-spec",
+    "submittal_document_ids": [
+      "submittal-a",
+      "design-tests"
+    ],
+    "findings": [
+      {
+        "confidence": 1.0,
+        "needs_human_review": true,
+        "review_hint": "Review 2.2.1-c against submitted package: SCCR voltage basis differs from required 480 V.",
+        "finding_id": "03-voltage-basis:2.2.1-c",
+        "requirement_id": "2.2.1-c",
+        "requirement_kind": "numeric",
+        "submittal_document_ids": [
+          "submittal-a",
+          "design-tests"
+        ],
+        "status": "not_comparable",
+        "decided_by": "validator",
+        "spec_evidence": {
+          "document_id": "alpha-spec",
+          "page": 7,
+          "paragraph_ref": null,
+          "bbox": null,
+          "section_path": null,
+          "table_ref": null,
+          "quote": "Short-circuit current rating: 100000 rms symmetrical amperes",
+          "verified": true
+        },
+        "submittal_evidence": [
+          {
+            "document_id": "submittal-a",
+            "page": 1,
+            "paragraph_ref": null,
+            "bbox": null,
+            "section_path": null,
+            "table_ref": null,
+            "quote": "Assembly SCCR | 100 kA rms symmetrical at 600.0 V AC, 60 Hz",
+            "verified": true
+          }
+        ],
+        "pages_searched": [],
+        "validation": {
+          "outcome": "not_comparable",
+          "reason": "SCCR voltage basis differs from required 480 V.",
+          "required": null,
+          "provided": null
+        },
+        "concept_match": null
+      },
+      {
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "review_hint": null,
+        "finding_id": "03-voltage-basis:2.2.1-g",
+        "requirement_id": "2.2.1-g",
+        "requirement_kind": "numeric",
+        "submittal_document_ids": [
+          "submittal-a",
+          "design-tests"
+        ],
+        "status": "complies",
+        "decided_by": "validator",
+        "spec_evidence": {
+          "document_id": "alpha-spec",
+          "page": 7,
+          "paragraph_ref": null,
+          "bbox": null,
+          "section_path": null,
+          "table_ref": null,
+          "quote": "SYNTHETIC Project Alpha addition: short-time withstand current must be at least 100 kA rms symmetrical at 480 V AC, 60 Hz, for 0.5 seconds.",
+          "verified": true
+        },
+        "submittal_evidence": [
+          {
+            "document_id": "submittal-a",
+            "page": 1,
+            "paragraph_ref": null,
+            "bbox": null,
+            "section_path": null,
+            "table_ref": null,
+            "quote": "Short-time withstand | 100 kA rms symmetrical at 480 V AC, 60 Hz, for 0.5 seconds",
+            "verified": true
+          }
+        ],
+        "pages_searched": [],
+        "validation": {
+          "outcome": "pass",
+          "reason": "Entire stated rating range meets the minimum on the same basis.",
+          "required": null,
+          "provided": null
+        },
+        "concept_match": null
+      },
+      {
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "review_hint": null,
+        "finding_id": "03-voltage-basis:2.2.3-a",
+        "requirement_id": "2.2.3-a",
+        "requirement_kind": "numeric",
+        "submittal_document_ids": [
+          "submittal-a",
+          "design-tests"
+        ],
+        "status": "complies",
+        "decided_by": "validator",
+        "spec_evidence": {
+          "document_id": "alpha-spec",
+          "page": 9,
+          "paragraph_ref": null,
+          "bbox": null,
+          "section_path": null,
+          "table_ref": null,
+          "quote": "short-circuit current rating of 100000 rms amperes symmetrical at 480 volts.",
+          "verified": true
+        },
+        "submittal_evidence": [
+          {
+            "document_id": "submittal-a",
+            "page": 1,
+            "paragraph_ref": null,
+            "bbox": null,
+            "section_path": null,
+            "table_ref": null,
+            "quote": "Breaker interrupting rating | 100 kA rms symmetrical at 480 V AC, 60 Hz",
+            "verified": true
+          }
+        ],
+        "pages_searched": [],
+        "validation": {
+          "outcome": "pass",
+          "reason": "Entire stated rating range meets the minimum on the same basis.",
+          "required": null,
+          "provided": null
+        },
+        "concept_match": null
+      },
+      {
+        "confidence": 1.0,
+        "needs_human_review": true,
+        "review_hint": "Review 2.2.6-a against submitted package: Required feature is explicitly stated.",
+        "finding_id": "03-voltage-basis:2.2.6-a",
+        "requirement_id": "2.2.6-a",
+        "requirement_kind": "feature",
+        "submittal_document_ids": [
+          "submittal-a",
+          "design-tests"
+        ],
+        "status": "complies",
+        "decided_by": "llm_verified_quote",
+        "spec_evidence": {
+          "document_id": "alpha-spec",
+          "page": 10,
+          "paragraph_ref": null,
+          "bbox": null,
+          "section_path": null,
+          "table_ref": null,
+          "quote": "Provide a remote racking mechanism",
+          "verified": true
+        },
+        "submittal_evidence": [
+          {
+            "document_id": "submittal-a",
+            "page": 1,
+            "paragraph_ref": null,
+            "bbox": null,
+            "section_path": null,
+            "table_ref": null,
+            "quote": "Remote racking | Provided, operable from at least 20 feet away",
+            "verified": true
+          }
+        ],
+        "pages_searched": [],
+        "validation": null,
+        "concept_match": null
+      },
+      {
+        "confidence": 1.0,
+        "needs_human_review": true,
+        "review_hint": "Review 2.2.7-c against submitted package: Required feature is explicitly stated.",
+        "finding_id": "03-voltage-basis:2.2.7-c",
+        "requirement_id": "2.2.7-c",
+        "requirement_kind": "feature",
+        "submittal_document_ids": [
+          "submittal-a",
+          "design-tests"
+        ],
+        "status": "complies",
+        "decided_by": "llm_verified_quote",
+        "spec_evidence": {
+          "document_id": "alpha-spec",
+          "page": 10,
+          "paragraph_ref": null,
+          "bbox": null,
+          "section_path": null,
+          "table_ref": null,
+          "quote": "Ground fault protection: residual type sensing on the main breaker.",
+          "verified": true
+        },
+        "submittal_evidence": [
+          {
+            "document_id": "submittal-a",
+            "page": 1,
+            "paragraph_ref": null,
+            "bbox": null,
+            "section_path": null,
+            "table_ref": null,
+            "quote": "Main breaker ground-fault protection | Residual type sensing provided",
+            "verified": true
+          }
+        ],
+        "pages_searched": [],
+        "validation": null,
+        "concept_match": null
+      },
+      {
+        "confidence": 1.0,
+        "needs_human_review": true,
+        "review_hint": "Review 2.2.1-f against submitted package: Required feature is explicitly stated.",
+        "finding_id": "03-voltage-basis:2.2.1-f",
+        "requirement_id": "2.2.1-f",
+        "requirement_kind": "feature",
+        "submittal_document_ids": [
+          "submittal-a",
+          "design-tests"
+        ],
+        "status": "complies",
+        "decided_by": "llm_verified_quote",
+        "spec_evidence": {
+          "document_id": "alpha-spec",
+          "page": 7,
+          "paragraph_ref": null,
+          "bbox": null,
+          "section_path": null,
+          "table_ref": null,
+          "quote": "Equipment must be labeled suitable for use as service equipment.",
+          "verified": true
+        },
+        "submittal_evidence": [
+          {
+            "document_id": "submittal-a",
+            "page": 1,
+            "paragraph_ref": null,
+            "bbox": null,
+            "section_path": null,
+            "table_ref": null,
+            "quote": "Equipment label | Suitable for use as service equipment",
+            "verified": true
+          }
+        ],
+        "pages_searched": [],
+        "validation": null,
+        "concept_match": null
+      },
+      {
+        "confidence": 1.0,
+        "needs_human_review": true,
+        "review_hint": "Review 2.2.3-d against submitted package: Required feature is explicitly stated.",
+        "finding_id": "03-voltage-basis:2.2.3-d",
+        "requirement_id": "2.2.3-d",
+        "requirement_kind": "feature",
+        "submittal_document_ids": [
+          "submittal-a",
+          "design-tests"
+        ],
+        "status": "complies",
+        "decided_by": "llm_verified_quote",
+        "spec_evidence": {
+          "document_id": "alpha-spec",
+          "page": 9,
+          "paragraph_ref": null,
+          "bbox": null,
+          "section_path": null,
+          "table_ref": null,
+          "quote": "Protective relay. Provide relays capable of communicating with Modbus TCP",
+          "verified": true
+        },
+        "submittal_evidence": [
+          {
+            "document_id": "submittal-a",
+            "page": 1,
+            "paragraph_ref": null,
+            "bbox": null,
+            "section_path": null,
+            "table_ref": null,
+            "quote": "Protective relay communications | Modbus TCP over Ethernet",
+            "verified": true
+          }
+        ],
+        "pages_searched": [],
+        "validation": null,
+        "concept_match": null
+      },
+      {
+        "confidence": 1.0,
+        "needs_human_review": true,
+        "review_hint": "Review 1.4-sd06-design against submitted package: Required feature is explicitly stated.",
+        "finding_id": "03-voltage-basis:1.4-sd06-design",
+        "requirement_id": "1.4-sd06-design",
+        "requirement_kind": "document",
+        "submittal_document_ids": [
+          "submittal-a",
+          "design-tests"
+        ],
+        "status": "complies",
+        "decided_by": "llm_verified_quote",
+        "spec_evidence": {
+          "document_id": "alpha-spec",
+          "page": 4,
+          "paragraph_ref": null,
+          "bbox": null,
+          "section_path": null,
+          "table_ref": null,
+          "quote": "Switchgear Design Tests; G, AE",
+          "verified": true
+        },
+        "submittal_evidence": [
+          {
+            "document_id": "design-tests",
+            "page": 1,
+            "paragraph_ref": null,
+            "bbox": null,
+            "section_path": null,
+            "table_ref": null,
+            "quote": "Design test report supplied",
+            "verified": true
+          }
+        ],
+        "pages_searched": [],
+        "validation": null,
+        "concept_match": null
+      }
+    ]
+  },
+  "comparison": {
+    "run_id": "03-voltage-basis",
+    "trace_id": "03-voltage-basis",
+    "actions": [],
+    "stats": {
+      "models": [],
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_seconds": 0.0
+    },
+    "scope": [
+      {
+        "scope_item_id": "switchgear",
+        "description": "Switchgear assembly",
+        "requirement_ids": [
+          "2.2.1-c"
+        ]
+      },
+      {
+        "scope_item_id": "remote-racking",
+        "description": "Remote racking mechanism",
+        "requirement_ids": [
+          "2.2.6-a"
+        ]
+      },
+      {
+        "scope_item_id": "design-tests",
+        "description": "Design-test documentation",
+        "requirement_ids": [
+          "1.4-sd06-design"
+        ]
+      }
+    ],
+    "bids": [
+      {
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "review_hint": null,
+        "bid_id": "bid-a",
+        "vendor_id": "vendor-a",
+        "vendor_name": "Vendor A Electric",
+        "document_ids": [
+          "bid-a-pdf"
+        ],
+        "base_price": {
+          "evidence": [
+            {
+              "document_id": "bid-a-pdf",
+              "page": 1,
+              "paragraph_ref": null,
+              "bbox": null,
+              "section_path": null,
+              "table_ref": null,
+              "quote": "Base price: USD 100000",
+              "verified": true
+            }
+          ],
+          "description": "Base price",
+          "price": {
+            "amount": "100000",
+            "currency": "USD"
+          },
+          "scope_item_id": null
+        },
+        "items": [
+          {
+            "evidence": [
+              {
+                "document_id": "bid-a-pdf",
+                "page": 1,
+                "paragraph_ref": null,
+                "bbox": null,
+                "section_path": null,
+                "table_ref": null,
+                "quote": "Switchgear assembly: included",
+                "verified": true
+              }
+            ],
+            "description": "Switchgear assembly: included",
+            "price": null,
+            "scope_item_id": "switchgear"
+          },
+          {
+            "evidence": [
+              {
+                "document_id": "bid-a-pdf",
+                "page": 1,
+                "paragraph_ref": null,
+                "bbox": null,
+                "section_path": null,
+                "table_ref": null,
+                "quote": "Design-test documentation: included",
+                "verified": true
+              }
+            ],
+            "description": "Design-test documentation: included",
+            "price": null,
+            "scope_item_id": "design-tests"
+          },
+          {
+            "evidence": [
+              {
+                "document_id": "bid-a-pdf",
+                "page": 1,
+                "paragraph_ref": null,
+                "bbox": null,
+                "section_path": null,
+                "table_ref": null,
+                "quote": "Remote racking mechanism: included",
+                "verified": true
+              }
+            ],
+            "description": "Remote racking mechanism: included",
+            "price": null,
+            "scope_item_id": "remote-racking"
+          }
+        ],
+        "exclusions": [],
+        "conditions": [],
+        "alternates": [],
+        "allowances": [],
+        "price_validity": null,
+        "freight_terms": null,
+        "payment_terms": null,
+        "lead_time": null
+      },
+      {
+        "confidence": 1.0,
+        "needs_human_review": false,
+        "review_hint": null,
+        "bid_id": "bid-b",
+        "vendor_id": "vendor-b",
+        "vendor_name": "Vendor B Electric",
+        "document_ids": [
+          "bid-b-xlsx"
+        ],
+        "base_price": {
+          "evidence": [
+            {
+              "document_id": "bid-b-xlsx",
+              "page": null,
+              "paragraph_ref": null,
+              "bbox": null,
+              "section_path": null,
+              "table_ref": {
+                "table_id": "Bid",
+                "row": 2,
+                "col": 0,
+                "sheet": "Bid"
+              },
+              "quote": "Base price: USD 95000",
+              "verified": true
+            }
+          ],
+          "description": "Base price",
+          "price": {
+            "amount": "95000",
+            "currency": "USD"
+          },
+          "scope_item_id": null
+        },
+        "items": [
+          {
+            "evidence": [
+              {
+                "document_id": "bid-b-xlsx",
+                "page": null,
+                "paragraph_ref": null,
+                "bbox": null,
+                "section_path": null,
+                "table_ref": {
+                  "table_id": "Bid",
+                  "row": 3,
+                  "col": 0,
+                  "sheet": "Bid"
+                },
+                "quote": "Switchgear assembly: included",
+                "verified": true
+              }
+            ],
+            "description": "Switchgear assembly: included",
+            "price": null,
+            "scope_item_id": "switchgear"
+          },
+          {
+            "evidence": [
+              {
+                "document_id": "bid-b-xlsx",
+                "page": null,
+                "paragraph_ref": null,
+                "bbox": null,
+                "section_path": null,
+                "table_ref": {
+                  "table_id": "Bid",
+                  "row": 4,
+                  "col": 0,
+                  "sheet": "Bid"
+                },
+                "quote": "Design-test documentation: included",
+                "verified": true
+              }
+            ],
+            "description": "Design-test documentation: included",
+            "price": null,
+            "scope_item_id": "design-tests"
+          },
+          {
+            "evidence": [
+              {
+                "document_id": "bid-b-xlsx",
+                "page": null,
+                "paragraph_ref": null,
+                "bbox": null,
+                "section_path": null,
+                "table_ref": {
+                  "table_id": "Bid",
+                  "row": 5,
+                  "col": 0,
+                  "sheet": "Bid"
+                },
+                "quote": "Remote racking mechanism: included",
+                "verified": true
+              }
+            ],
+            "description": "Remote racking mechanism: included",
+            "price": null,
+            "scope_item_id": "remote-racking"
+          }
+        ],
+        "exclusions": [],
+        "conditions": [],
+        "alternates": [],
+        "allowances": [],
+        "price_validity": null,
+        "freight_terms": null,
+        "payment_terms": null,
+        "lead_time": null
+      }
+    ],
+    "cells": [
+      {
+        "scope_item_id": "switchgear",
+        "bid_id": "bid-a",
+        "status": "included",
+        "stated_price": null,
+        "user_price": null,
+        "unpriced_gap": false,
+        "evidence": [
+          {
+            "document_id": "bid-a-pdf",
+            "page": 1,
+            "paragraph_ref": null,
+            "bbox": null,
+            "section_path": null,
+            "table_ref": null,
+            "quote": "Switchgear assembly: included",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "scope_item_id": "design-tests",
+        "bid_id": "bid-a",
+        "status": "included",
+        "stated_price": null,
+        "user_price": null,
+        "unpriced_gap": false,
+        "evidence": [
+          {
+            "document_id": "bid-a-pdf",
+            "page": 1,
+            "paragraph_ref": null,
+            "bbox": null,
+            "section_path": null,
+            "table_ref": null,
+            "quote": "Design-test documentation: included",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "scope_item_id": "remote-racking",
+        "bid_id": "bid-a",
+        "status": "included",
+        "stated_price": null,
+        "user_price": null,
+        "unpriced_gap": false,
+        "evidence": [
+          {
+            "document_id": "bid-a-pdf",
+            "page": 1,
+            "paragraph_ref": null,
+            "bbox": null,
+            "section_path": null,
+            "table_ref": null,
+            "quote": "Remote racking mechanism: included",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "scope_item_id": "switchgear",
+        "bid_id": "bid-b",
+        "status": "included",
+        "stated_price": null,
+        "user_price": null,
+        "unpriced_gap": false,
+        "evidence": [
+          {
+            "document_id": "bid-b-xlsx",
+            "page": null,
+            "paragraph_ref": null,
+            "bbox": null,
+            "section_path": null,
+            "table_ref": {
+              "table_id": "Bid",
+              "row": 3,
+              "col": 0,
+              "sheet": "Bid"
+            },
+            "quote": "Switchgear assembly: included",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "scope_item_id": "design-tests",
+        "bid_id": "bid-b",
+        "status": "included",
+        "stated_price": null,
+        "user_price": null,
+        "unpriced_gap": false,
+        "evidence": [
+          {
+            "document_id": "bid-b-xlsx",
+            "page": null,
+            "paragraph_ref": null,
+            "bbox": null,
+            "section_path": null,
+            "table_ref": {
+              "table_id": "Bid",
+              "row": 4,
+              "col": 0,
+              "sheet": "Bid"
+            },
+            "quote": "Design-test documentation: included",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "scope_item_id": "remote-racking",
+        "bid_id": "bid-b",
+        "status": "included",
+        "stated_price": null,
+        "user_price": null,
+        "unpriced_gap": false,
+        "evidence": [
+          {
+            "document_id": "bid-b-xlsx",
+            "page": null,
+            "paragraph_ref": null,
+            "bbox": null,
+            "section_path": null,
+            "table_ref": {
+              "table_id": "Bid",
+              "row": 5,
+              "col": 0,
+              "sheet": "Bid"
+            },
+            "quote": "Remote racking mechanism: included",
+            "verified": true
+          }
+        ]
+      }
+    ],
+    "totals": [
+      {
+        "bid_id": "bid-a",
+        "total": {
+          "amount": "100000",
+          "currency": "USD"
+        },
+        "complete": true,
+        "unpriced_scope_item_ids": []
+      },
+      {
+        "bid_id": "bid-b",
+        "total": {
+          "amount": "95000",
+          "currency": "USD"
+        },
+        "complete": true,
+        "unpriced_scope_item_ids": []
+      }
+    ],
+    "recommendation": {
+      "confidence": 0.0,
+      "needs_human_review": true,
+      "review_hint": "Review technical compliance before award.",
+      "recommended_bid_id": null,
+      "reasons": [
+        "Fixture labels scope only; award requires full project review."
+      ],
+      "evidence": []
+    }
+  },
+  "citation_reference": {
+    "alpha-spec": {
+      "sha256": "6d2fba57ceebc4fc1f37ab99e1f89fb7171d3caac64d2e665162f5f28c8acd4b",
+      "parser_version": "eval-reference-pymupdf-v1",
+      "parser_config_hash": "text-v1",
+      "pages": [
+        {
+          "page": 1,
+          "normalized_text": "Project Alpha - 480 V Data Center\nProject specification - synthetic demonstration only\nPART 1   GENERAL\n1.1   REFERENCES\nThe publications listed below form a part of this specification to the\nextent referenced.  The publications are referred to within the text by\nthe basic designation only.\nAMERICAN NATIONAL STANDARDS INSTITUTE (ANSI)\nANSI C12.1\n(2026) Electric Meters - Code for\nElectricity Metering\nAMERICAN SOCIETY OF CIVIL ENGINEERS (ASCE)\nASCE 7\n(2017) Minimum Design Loads for Buildings\nand Other Structures\nAMERICAN SOCIETY OF HEATING, REFRIGERATING AND AIR-CONDITIONING\nENGINEERS (ASHRAE)\nASHRAE 90.1 - IP\n(2019) Energy Standard for Buildings\nExcept Low-Rise Residential Buildings\nASTM INTERNATIONAL (ASTM)\nASTM A123/A123M\n(2024) Standard Specification for Zinc\n(Hot-Dip Galvanized) Coatings on Iron and\nSteel Products\nASTM A153/A153M\n(2023) Standard Specification for Zinc\nCoating (Hot-Dip) on Iron and Steel\nHardware\nASTM A240/A240M\n(2026) Standard Specification for Chromium\nand Chromium-Nickel Stainless Steel Plate,\nSheet, and Strip for Pressure Vessels and\nfor General Applications\nASTM A653/A653M\n(2025a) Standard Specification for Steel\nSheet, Zinc-Coated (Galvanized) or\nZinc-Iron Alloy-Coated (Galvannealed) by\nthe Hot-Dip Process\nASTM A780/A780M\n(2020) Standard Practice for Repair of\nDamaged and Uncoated Areas of Hot-Dip\nGalvanized Coatings\nASTM D149\n(2025) Standard Test Method for Dielectric\nBreakdown Voltage and Dielectric Strength\nPage 1\n",
+          "width": null,
+          "height": null,
+          "used_ocr": false,
+          "readable": true,
+          "blocks": [],
+          "tables": []
+        },
+        {
+          "page": 2,
+          "normalized_text": "of Solid Electrical Insulating Materials\nat Commercial Power Frequencies\nASTM D709\n(2017) Standard Specification for\nLaminated Thermosetting Materials\nASTM D1535\n(2014; R 2018) Standard Practice for\nSpecifying Color by the Munsell System\nINSTITUTE OF ELECTRICAL AND ELECTRONICS ENGINEERS (IEEE)\nIEEE 81\n(2025) IEEE Guide for Measuring Earth\nResistivity, Ground Impedance, and Earth\nIEEE 100\n(2000; Archived) The Authoritative\nDictionary of IEEE Standards Terms\nIEEE 1584\n(2018; E 2019) Guide for Performing\nArc-Flash Hazard Calculations\nIEEE C2\n(2023; ERTA 1 2023; ERTA 2-3 2025)\nNational Electrical Safety Code\nIEEE C37.13\n(2024) Standard for Low-Voltage AC Power\nCircuit Breakers Used in Enclosures\nIEEE C37.20.1\n(2026) Metal-Enclosed Low-Voltage (1000\nVac and below, 3200 Vdc and below) Power\nCircuit-Breaker Switchgear\nIEEE C37.20.7\n(2017; Corr 2021) Guide for Testing\nSwitchgear Rated Up to 52 kV for Internal\nArcing Faults\nIEEE C37.90.1\n(2023; ERTA) Standard for Surge Withstand\nCapability (SWC) Tests for Relays and\nRelay Systems Associated with Electric\nPower Apparatus\nIEEE C57.12.28\n(2023) Standard for Pad-Mounted Equipment\n- Enclosure Integrity\nIEEE C57.12.29\n(2023) Standard for Pad-Mounted Equipment\n- Enclosure Integrity for Coastal\nEnvironments\nIEEE C57.13\n(2016) Standard Requirements for\nInstrument Transformers\nINTERNATIONAL ELECTRICAL TESTING ASSOCIATION (NETA)\nPage 2\n",
+          "width": null,
+          "height": null,
+          "used_ocr": false,
+          "readable": true,
+          "blocks": [],
+          "tables": []
+        },
+        {
+          "page": 3,
+          "normalized_text": "NETA ATS\n(2025) Standard for Acceptance Testing\nSpecifications for Electrical Power\nEquipment and Systems\nINTERNATIONAL ORGANIZATION FOR STANDARDIZATION (ISO)\nISO 9001\n(2026) Quality Management Systems-\nRequirements\nNATIONAL ELECTRICAL MANUFACTURERS ASSOCIATION (NEMA)\nNEMA 250\n(2020) Enclosures for Electrical Equipment\n(1000 Volts Maximum)\nNEMA ICS 1\n(2022) Standard for Industrial Control and\nSystems: General Requirements\nNEMA ICS 2\n(2000; R 2020) Industrial Control and\nSystems Controllers, Contactors, and\nOverload Relays Rated 600 V\nNEMA ICS 6\n(1993; R 2016) Industrial Control and\nSystems:  Enclosures\nNEMA LI 1\n(1998; R 2011) Industrial Laminating\nThermosetting Products\nNEMA ST 20\n(2014) Dry-Type Transformers for General\nApplications\nNATIONAL FIRE PROTECTION ASSOCIATION (NFPA)\nNFPA 70\n(2026; TIA 25-1; ERTA 25-1;  TIA 25-2; TIA\n25-3; TIA 25-4; TIA 25-5; TIA 25-6; TIA\n25-7; ERTA 25-2; ERTA 25-3; ERTA 25-4; TIA\n26-8; TIA 26-9; TIA 26-10; TIA 26-11; TIA\n26-12) National Electrical Code\nUL SOLUTIONS (UL)\nUL 467\n(2022) UL Standard for Safety Grounding\nand Bonding Equipment\nUL 508A\n(2018; Reprint Jun 2025) UL Standard for\nSafety Industrial Control Panels\nUL 1558\n(2025; Reprint Jun 2026) UL Standard for\nSafety Metal-Enclosed Low-Voltage Power\nCircuit Breaker Switchgear\n1.2   RELATED REQUIREMENTS\nPage 3\n",
+          "width": null,
+          "height": null,
+          "used_ocr": false,
+          "readable": true,
+          "blocks": [],
+          "tables": []
+        },
+        {
+          "page": 4,
+          "normalized_text": "Section 26 08 00 APPARATUS INSPECTION AND TESTING and Section 25 05 11\nCYBERSECURITY FOR FACILITY-RELATED CONTROL SYSTEMS applies to this\nsection, with the additions and modifications specified herein.\n1.3   DEFINITIONS\nUnless otherwise specified or indicated, electrical and electronics terms\nused in these specifications, and on the drawings, are as defined in\nIEEE 100.\n1.4   SUBMITTALS\nGovernment approval is required for submittals with a \"G\" or \"S\"\nclassification.  Submittals not having a \"G\" or \"S\" classification are for\nContractor Quality Control approval.    When used, a code following the\n\"G\" classification identifies the office that will review the submittal\nfor the Government.  Submit the following in accordance with Section\n01 33 00 SUBMITTAL PROCEDURES:\nSD-02 Shop Drawings\nSwitchgear Drawings; G, AE\nSD-03 Product Data\nSwitchgear; G, AE\nSD-06 Test Reports\nSwitchgear Design Tests; G, AE\nSwitchgear Production Tests; G, AE\nAcceptance Checks and Tests; G, AE\nSD-10 Operation and Maintenance Data\nSwitchgear Operation and Maintenance, Data Package 5; G, AE\nSD-11 Closeout Submittals\nAssembled Operation and Maintenance Manuals; G, AE\nEquipment Test Schedule; G, AE\nRequired Settings; G, AE\nService Entrance Available Fault Current Label; G, AE\n1.5   QUALITY ASSURANCE\n1.5.1   Product Data\nInclude manufacturer's information on each submittal for each component,\ndevice and accessory provided with the switchgear including:\na.  Circuit breaker type, interrupting rating, and trip devices, including\navailable settings.\nb.  Manufacturer's instruction manuals and published time-current curves\n(in electronic format) of the main secondary breaker and largest\nsecondary feeder device.\n1.5.2   Manufacture Qualifications\nManufacturer must be a firm engaged in the manufacture of switchgear of\nthe types and sizes required and whose products have been in satisfactory\nuse in similar service for a minimum of 5 years.\n a.  Switchgear must be the product of a single manufacturer. The\nmanufacturer of the assembly must be the manufacturer of the major\ncomponents within the assembly.\nPage 4\n",
+          "width": null,
+          "height": null,
+          "used_ocr": false,
+          "readable": true,
+          "blocks": [],
+          "tables": []
+        },
+        {
+          "page": 5,
+          "normalized_text": "b.  For the equipment specified herein, the manufacturer must be ISO 9001\ncertified.\nc.  The manufacturer or their representative must have service, repair,\nand technical support services available 24 hours, 7 days a week.\ne.  The manufacturer of this equipment must have produced similar\nelectrical equipment for a minimum period of 5 years. When requested\nby the Engineer, provide an acceptable list of installations with\nsimilar equipment demonstrating compliance with this requirement.\n1.5.3   Acceptance Testing Qualifications\nTesting personal must show at least 3 years of experience testing similar\nsystems.\nc. Testing must be performed by a NETA-accredited testing service. Testing service\nmust provide a NETA-certified technician to perform testing to NETA ATS and\nmanufacturer recommendations.\n1.5.4   Switchgear Drawings\nInclude wiring diagrams and installation details of equipment indicating\nproposed location, layout and arrangement, control panels, accessories,\npiping, ductwork, and other items that must be shown to ensure a\ncoordinated installation.  Identify circuit terminals on wiring diagrams\nand indicate the internal wiring for each item of equipment and the\ninterconnection between each item of equipment.  Indicate on the drawings\nadequate clearance for operation, maintenance, and replacement of\noperating equipment devices.  Include the nameplate data, size, and\ncapacity on submittal.  Also include applicable industry, and technical\nsociety publication references on submittals.  Include the following:\na.  One-line diagram including breakers, current transformers,\nand meters.\nb.  Outline drawings including front elevation, section views, footprint,\nand overall dimensions.\nc.  Bus configuration including dimensions and ampere ratings of bus bars.\nd.  Markings and NEMA nameplate data.  Comply with the\nIEEE C37.20.1 section 7.1.4.1 for minimum information for switchgear\nassembly nameplates.\ne.  Circuit breaker type, interrupting rating, and trip devices, including\navailable settings.\nf.  Wiring diagrams and elementary diagrams with terminals identified, and\nindicating prewired interconnections between items of equipment and\nthe interconnection between the items.\ng.  Manufacturer's instruction manuals and published time-current curves\n(in electronic format) of the main secondary breaker and largest\nsecondary feeder device.  Use this information (designer of record) to\nprovide breaker settings that ensures protection and coordination are\nachieved.\n h.  Relaying and SCADA equipment diagrams.\n1.5.5   Regulatory Requirements\nIn each of the publications referred to herein, consider the advisory\nprovisions to be mandatory, as though the word, \"shall\" or \"must\" had been\nPage 5\n",
+          "width": null,
+          "height": null,
+          "used_ocr": false,
+          "readable": true,
+          "blocks": [],
+          "tables": []
+        },
+        {
+          "page": 6,
+          "normalized_text": "substituted for \"should\" wherever it appears.  Interpret references in\nthese publications to the \"authority having jurisdiction,\" or words of\nsimilar meaning, to mean the Contracting Officer.  Provide equipment,\nmaterials, installation, and workmanship in accordance with the mandatory\nand advisory provisions of NFPA 70 unless more stringent requirements are\nspecified or indicated.\n1.5.6   Standard Products\nProvide materials and equipment that are products of manufacturers\nregularly engaged in the production of such products which are of equal\nmaterial, design and workmanship, and:\na.  Have been in satisfactory commercial or industrial use for 2 years\nprior to bid opening including applications of equipment and materials\nunder similar circumstances and of similar size.\nb.  Have been on sale on the commercial market through advertisements,\nmanufacturers' catalogs, or brochures during the 2-year period.\nc.  Where two or more items of the same class of equipment are required,\nprovide products of a single manufacturer; however, the component\nparts of the item need not be the products of the same manufacturer\nunless stated in this section.\n1.5.6.1   Alternative Qualifications\nProducts having less than a 2-year field service record will be acceptable\nif a certified record of satisfactory field operation for not less than\n6000 hours, exclusive of the manufacturers' factory or laboratory tests,\nis furnished.\n1.5.6.2   Material and Equipment Manufacturing Date\nProducts manufactured more than 1 year prior to date of delivery to site\nare not acceptable.\n1.6   MAINTENANCE\n1.6.1   Switchgear Operation and Maintenance Data\nSubmit Operation and Maintenance Manuals in accordance with Section\n01 78 23 OPERATION AND MAINTENANCE DATA.\n1.6.2   Assembled Operation and Maintenance Manuals\nAssemble and securely bind manuals in durable, hard covered, water\nresistant binders.  Assemble and index the manuals in the following order\nwith a table of contents:\na.  Manufacturer's O&M information required by the paragraph SD-10,\nOPERATION AND MAINTENANCE DATA.\nb.  Catalog data required by the paragraph SD-03, PRODUCT DATA.\nc.  Drawings required by the paragraph SD-02, SHOP DRAWINGS.\nd.  Prices for spare parts and supply list.\n e.  Information on metering.\n f.  Design test reports.\ng.  Production test reports.\n1.7   WARRANTY\nProvide equipment items that are supported by service organizations\nreasonably convenient to the equipment installation in order to render\nsatisfactory service to the equipment on a regular and emergency basis\nduring the warranty period of the contract.\nPage 6\n",
+          "width": null,
+          "height": null,
+          "used_ocr": false,
+          "readable": true,
+          "blocks": [],
+          "tables": []
+        },
+        {
+          "page": 7,
+          "normalized_text": "PART 2   PRODUCTS\n2.1   PRODUCT COORDINATION\nProducts and materials not considered to be switchgear and related\naccessories are specified in Section 33 71 02 UNDERGROUND ELECTRICAL\nDISTRIBUTION, and Section 26 20 00 INTERIOR DISTRIBUTION SYSTEM.\n2.2   SWITCHGEAR\nIEEE C37.20.1 and UL 1558.\n2.2.1   Ratings\nProvide equipment with the following ratings:\na. Voltage rating: 480Y/277 volts AC, 3-phase, 4-wire, 60 Hz, solidly grounded wye.\nb.  Continuous current rating of the main bus:  3200 amperes.\nc.  Short-circuit current rating:  100000 rms symmetrical amperes.\nd.  The assembly must be rated to withstand mechanical forces exerted\nduring short-circuit conditions when connected directly to a power\nsource having available fault current of 100000 amperes symmetrical\nat rated voltage.\ne.  The bus system must have a minimum ANSI short-circuit withstand rating\nof 100000 amperes symmetrical tested in accordance with IEEE C37.20.1,\nCSA C22.2 No. 31, and UL 1558.\nf. UL listed and labeled as service entrance equipment. Equipment must be labeled\nsuitable for use as service equipment.\ng. SYNTHETIC Project Alpha addition: short-time withstand current must be at least 100\nkA rms symmetrical at 480 V AC, 60 Hz, for 0.5 seconds.\n2.2.2   Construction\nProvide the following:\na.  Switchgear:  consisting of vertical sections bolted together to form a\nrigid assembly and front and rear aligned.\nb.  All circuit breakers:  front accessible with rear load connections.\nc.  Compartmentalized switchgear:  vertical insulating barriers between\nthe front device section, the main bus section, and the cable\ncompartment with full front to rear vertical insulating barriers\nbetween adjacent sections.\nd.  Where indicated, \"space for future\" or \"space\" means to include all\nnecessary components and hardware to be fully equipped for racking in\na circuit breaker element.\ne.  Insulating barriers:  provided in accordance with NEMA LI 1, Type\nGPO-3, 6.35 mm 0.25 inch minimum thickness.\ng. Switchgear: Arc-resistant Type 2B, tested in accordance with IEEE C37.20.7.\n2.2.2.1   Enclosure\nProvide the following:\na.  Enclosure:  NEMA ICS 6 Type 1.\nb.  Enclosure:  bolted together with removable bolt-on side and hinged\nrear covers.\nPage 7\n",
+          "width": null,
+          "height": null,
+          "used_ocr": false,
+          "readable": true,
+          "blocks": [],
+          "tables": []
+        },
+        {
+          "page": 8,
+          "normalized_text": "c. Front and rear doors: provided with padlockable vault handles with a three point\ncatch.\n e.  Base:  includes any part of enclosure that is within 75 mm 3 inches of\nconcrete pad.\n g.  Paint color:  ASTM D1535 light gray No. 61 or No. 49 over rust\ninhibitor.\n2.2.2.2   Arc Resistance Enclosure\nProvide low-voltage metal enclosed, draw-out switchgear constructed to\nIEEE C37.20.1 standards and designed to contain the effects of arc flash\nevents inside the switchgear per IEEE C37.20.7.  Switchgear must be\ncertified as Type 2B arc-resistant in a NEMA 250 Type 1 enclosure.\"\nProvide switchgear with a ventilation system that allows exhaust of\narc gases regardless of the origination location of the arc event.\nThe ventilation system must be designed to exhaust arc events\noriginating in the circuit breaker cell, bus compartment, and rear\ncable compartment.\nProvide Arc resistant switchgear with an arc plenum included that has\nbeen tested according to IEEE C37.20.7 from the same manufacture as\nthe switchgear.  Provide external connections to an arc duct.\nCoordinate exterior location to ensure duct exhausts are free from\nobstructions.\n2.2.2.3   Bus Bars\nProvide the following:\na.  Bus bars:  copper with silver-plated contact surfaces.\n(1)  Phase bus bars:  uninsulated.\n(2)  Neutral bus:  rated 100 percent of the main bus\ncontinuous current rating.\nb.  Make bus connections and joints with hardened steel bolts.\nc.  Main-bus (through bus):  rated at the full ampacity of the main\nthroughout the switchgear.\nd.  Minimum 6.35 mm by 50.8 mm one-quarter by 2 inch copper ground bus\nsecured to each vertical section along the entire length of the\nswitchgear.\n2.2.2.4   Main Section\nProvide the main section consisting of drawout air power circuit breaker.\n2.2.2.5   Distribution Sections\nProvide the distribution sections consisting of drawout, air power circuit breakers as\nindicated.\n2.2.3   Protective Device\nProvide main and branch protective devices as indicated.\nProvide the following:\nPage 8\n",
+          "width": null,
+          "height": null,
+          "used_ocr": false,
+          "readable": true,
+          "blocks": [],
+          "tables": []
+        },
+        {
+          "page": 9,
+          "normalized_text": "a.  IEEE C37.13. 120 Vac electrically operated drawout,\nunfused, low-voltage power circuit breaker with a\nshort-circuit current rating of 100000 rms amperes symmetrical at 480 volts.\nb.  Breaker frame size:   3200 A main; 800 A distribution.\n c.  Equip electrically operated breakers with motor-charged, stored-energy\nclosing mechanism to permit rapid and safe closing of the breaker\nagainst fault currents within the short time rating of the breaker,\nindependent of the operator's strength or effort in closing the handle.\n d.  Protective relay.  Provide relays capable of communicating with\nModbus TCP.  Relays must be equipped with\nself-checking diagnostics.  Coordinate relay requirements with\ninstrument transformers for proper operation.  Provide a\nmicroprocessor-based relay equipped with the following combination of\nfunctions including protection, monitoring, control, automation, and\nreporting functions.  Provide test switches for testing or protective\nrelay.  Provide a switch for each function.\n(1)  Overcurrent protection with time overcurrent elements for phase,\nneutral, and ground.\n(2)  Under- and overvoltage elements for protection and control\nschemes.\n(3)  Frequency protection with under and overfrequency elements for\ndetection of power system frequency disturbances.\n2.2.4   Drawout Breakers\nEquip drawout breakers with disconnecting contacts, wheels, and interlocks\nfor drawout application.  Provide main, auxiliary, and control\ndisconnecting contacts with silver-plated, multifinger, positive pressure,\nself-aligning type.  Provide drawout compartment shutters to protect\noperators from accidental contact with breaker stabs when the breaker is\nwithdrawn from its cubicle.  Provide each drawout breaker with\nfour-position operation with each position clearly identified by an\nindicator on the circuit breaker front panel as follows.\na.  Connected Position:  Primary and secondary contacts are fully\nengaged.  Breaker must be tripped before racking into or out of\nposition.  Red Indicator.\nb.  Test Position:  Primary contacts are disconnected but secondary\ncontacts remain fully engaged.  This position allows complete test and\noperation of the breaker without energizing the primary circuit.\nYellow Indicator.\nc.  Disconnected Position:  Primary and secondary contacts are\ndisconnected.  Blue Indicator.\nd.  Withdrawn (Removed) Position:  Places breaker completely out of\ncompartment, ready for removal.  Removal of the breaker actuates\nassembly that isolates the primary stabs.  No indicator is required\nwhen the breaker is fully withdrawn.\nPage 9\n",
+          "width": null,
+          "height": null,
+          "used_ocr": false,
+          "readable": true,
+          "blocks": [],
+          "tables": []
+        },
+        {
+          "page": 10,
+          "normalized_text": "2.2.5   Arc Mitigation\nWhere indicated on the one-line diagram, provide the following:\nc. Energy Reduction Maintenance Setting Switch.\nFor each main and distribution circuit breaker, provide a maintenance OFF-ON selector\nswitch on the breaker compartment door to temporarily switch the circuit breaker to\nERMS-mode tripping characteristics during maintenance activities. Provide a separate\ntrip curve operating in fast instantaneous trip mode (25 to 30 ms), a lock feature in\nthe ON position, and a blue indicating light when enabled.\n2.2.6   Remote Racking\nProvide a remote racking mechanism to allow an operator to rack a circuit\nbreaker in or out from at least 20 feet away from the front of the\nequipment.\n2.2.7   Electronic Trip Units\nEquip main and distribution breakers with a solid-state\ntripping system consisting of three current sensors and a\nmicroprocessor-based trip unit that provides true rms sensing adjustable\ntime-current circuit protection.  Include the following:\na.  Current sensors ampere rating:  the\nsame as the breaker frame rating.\nb.  Trip unit ampere rating:  3200 A main; 800 A distribution.\nc. Ground fault protection: residual type sensing on the main breaker.\nd. Electronic trip units: provide additional features:\n(1) Breakers: include long delay pick-up and time settings and indication of cause of\ncircuit breaker trip.\n(2) Main breakers: include short delay pick-up and time settings, instantaneous\nsettings, and ground fault settings.\n(3) Distribution breakers: include short delay pick-up and time settings and\ninstantaneous settings.\n(7) Main and distribution breakers: include provisions for communication via a network\ntwisted pair cable for remote monitoring and control. Provide Modbus TCP\ncommunications protocol.\n(8) For electronic trip units rated for or adjustable to 1200 amperes or higher,\nprovide arc energy reduction capability with an energy-reducing maintenance switch\nwith local status indicator.\n2.2.8   Metering\n2.2.8.1   Digital Meters\nPage 10\n",
+          "width": null,
+          "height": null,
+          "used_ocr": false,
+          "readable": true,
+          "blocks": [],
+          "tables": []
+        },
+        {
+          "page": 11,
+          "normalized_text": "IEEE C37.90.1 for surge withstand.  Provide true rms, plus/minus one\npercent accuracy, programmable, microprocessor-based meter enclosed in a\nsealed case with the following features.\na.  Display capability:\n(1)  Multi-Function Meter:  Display a selected phase to neutral\nvoltage, phase to phase voltage, percent phase to neutral voltage\nTHD, percent phase to phase voltage THD; a selected phase\ncurrent, neutral current, percent phase current THD, percent\nneutral current; selected total PF, kW, KVA, kVAR, FREQ, kVAh,\nkWh.  Detected alarm conditions include over/under current,\nover/under voltage, over/under KVA, over/under frequency,\nover/under selected PF/kVAR, voltage phase reversal, voltage\nimbalance, reverse power, over percent THD. Include a Form C KYZ\npulse output relay on the meter.\n b.  Design meters to accept input from standard 5A secondary instrument\ntransformers and direct voltage monitoring range to 600\nvolts, phase to phase.\nc.  Provide programming via a front panel display and a communication\ninterface accessible by a computer.\nd.  Provide password secured programming stored in non-volatile EEPROM\nmemory.\ne. Provide digital communications in a Modbus TCP protocol via an Ethernet port.\nf.  Provide meter that calculates and stores average max/min demand values\nwith time and date for all readings based on a user selectable sliding\nwindow averaging period.\ng.  Provide meter with programmable hi/low set limits with two Form C dry\ncontact relays when exceeding alarm conditions.\n h.  Provide meter with a display of Total Harmonic Distortion (THD)\nmeasurement to a minimum of the thirty-first order.\ni.  Include historical trend logging capability with the ability to store\nup to 100,000 data points with intervals of 1 second to 180 minutes.\nProvide a unit that can store and time stamp up to 1000 programmable\ntriggered conditions.\nj.  Provide event waveform recording triggered by the rms of 2 cycles of\nvoltage or current exceeding programmable set points.  Store waveforms\nfor all 6 channels of voltage and current for a minimum of 10 cycles\nprior to the event and 50 cycles past the event.\n2.2.11   Terminal Boards\nProvide with engraved plastic terminal strips and screw type terminals for\nexternal wiring between components and for internal wiring between\nremovable assemblies.  Provide short-circuiting type terminal boards\nassociated with current transformer.  Terminate conductors for current\ntransformers with ring-tongue lugs.  Provide terminal board identification\nthat is identical in similar units.  Provide color coded external wiring\nthat is color coded consistently for similar terminal boards.\n2.2.12   Standard Indicating Light\nProvide indicator lights showing on, off, stand-by, automatic, manual\nPage 11\n",
+          "width": null,
+          "height": null,
+          "used_ocr": false,
+          "readable": true,
+          "blocks": [],
+          "tables": []
+        },
+        {
+          "page": 12,
+          "normalized_text": "depending on the application.  Indicator\nlights must comply with NEMA ICS 1, NEMA ICS 2, and UL 508A.  Lights must\nbe heavy duty, round, metal bezel and must mount in a 22.5 mm 0.875 inch\nmounting hole.  Indicator lights must be LED type and must operate at 120\nVAC.  Long life bulbs must be used.  For each indicator\nlight, provide a legend plate labeled as shown on the drawings.  Lens\ncolor must be as indicated on the drawings.  Lights must be push-to-test\ntype.\n2.2.13   Wire Marking\nMark control and metering conductors at each end.  Provide factory\ninstalled, white, plastic tubing, heat stamped with black block type\nletters. on factory-installed wiring.  For all shipping split control\nwires, provide plug-in terminal blocks.  Terminal connections to remote\ndevices or sources must be front accessible via doors near each circuit\nbreaker.  On field-installed wiring, provide white, preprinted, polyvinyl\nchloride (PVC) sleeves, heat stamped with black block type letters.\nProvide a single letter or number on each sleeve, elliptically shaped to\nsecurely grip the wire, and keyed in such a manner to ensure alignment\nwith adjacent sleeves.  Provide specific wire markings using the\nappropriate combination of individual sleeves.  Indicate on each wire\nmarker the device or equipment, including specific terminal number to\nwhich the remote end of the wire is attached.\n2.3   MANUFACTURER'S NAMEPLATE\nProvide a nameplate on each item of equipment bearing the manufacturer's\nname, address, model number, and serial number securely affixed in a\nconspicuous place; the nameplate of the distributing agent is not\nacceptable.  This nameplate and method of attachment may be the\nmanufacturer's standard if it contains the required information.\n2.4   FIELD FABRICATED NAMEPLATES\nASTM D709.  Provide laminated plastic nameplates for each switchgear,\nequipment enclosure, relay, switch, and device; as specified in this\nsection or as indicated on the drawings.  Identify on each nameplate\ninscription the function and, when applicable, the position.  Provide\nnameplates of melamine plastic, 3 mm 0.125 inch thick, white with\nblack center core.  Provide matte finish surface.\nProvide square corners.  Accurately align lettering and engrave into the\ncore.  Provide nameplates with minimum size of 25 by 65 mm one by 2.5\ninches.  Provide lettering that is a minimum of 6.35 mm 0.25 inch high\nnormal block style.\n2.5   SOURCE QUALITY CONTROL\n2.5.1   Equipment Test Schedule\nThe Government reserves the right to witness tests.  Provide equipment\ntest schedules for tests to be performed at the manufacturer's test\nfacility.  Submit required test schedule and location, and notify the\nContracting Officer 30 calendar days before scheduled test date.  Notify\nContracting Officer 15 calendar days in advance of changes to scheduled\ndate.\nPage 12\n",
+          "width": null,
+          "height": null,
+          "used_ocr": false,
+          "readable": true,
+          "blocks": [],
+          "tables": []
+        },
+        {
+          "page": 13,
+          "normalized_text": "Provide the following as part of test equipment calibration:\na.  Provide a calibration program which assures that all applicable test\ninstruments are maintained within rated accuracy.\nb.  Accuracy:  Traceable to the National Institute of Standards and\nTechnology.\nc.  Instrument calibration frequency schedule:  less than or equal to 12\nmonths for both test floor instruments and leased specialty equipment.\nd.  Dated calibration labels:  visible on all test equipment.\ne.  Calibrating standard:  higher accuracy than that of the instrument\ntested.\nf.  Keep up-to-date records that indicate dates and test results of\ninstruments calibrated or tested.  For instruments calibrated by the\nmanufacturer on a routine basis, in lieu of third party calibration,\ninclude the following:\n(1)  Maintain up-to-date instrument calibration instructions and\nprocedures for each test instrument.\n(2)  Identify the third party/laboratory calibrated instrument to\nverify that calibrating standard is met.\n2.5.2   Switchgear Design Tests\nIEEE C37.20.1, IEEE C37.20.7, and UL 1558.\n2.5.2.1   Design Tests\nFurnish documentation showing the results of design tests on a product of\nthe same series and rating as that provided by this specification.  Submit\nUL certification documents to show compliance.\na.  Short-circuit current test.\nb.  Enclosure tests.\nc.  Dielectric test.\n2.5.3   Switchgear Production Tests\nIEEE C37.20.1 and UL 1558.  Furnish reports which include results of\nproduction tests performed on the actual equipment for this project.\nThese tests include:\na.  60-hertz dielectric tests.\nb.  Mechanical operation tests.\nc.  Electrical operation and control wiring tests.\nd.  Ground fault sensing equipment tests of continuity and polarity.\n2.5.4   Cybersecurity Equipment\nFurnish cybersecurity documentation as outlined in Section 25 05 11\nCYBERSECURITY FOR FACILITY_RELATED CONTROL SYSTEMS.\n2.6   COORDINATED POWER SYSTEM PROTECTION\nProvide a power system study as specified in Section 26 05 73 POWER SYSTEM\nSTUDIES.\n2.7   ARC FLASH WARNING LABEL\nProvide warning label for switchgear.  Locate this self-adhesive warning\nPage 13\n",
+          "width": null,
+          "height": null,
+          "used_ocr": false,
+          "readable": true,
+          "blocks": [],
+          "tables": []
+        },
+        {
+          "page": 14,
+          "normalized_text": "label on the outside of the enclosure warning of potential electrical arc\nflash hazards and appropriate PPE required.  Provide label format as\nindicated.  Provide warning label data from Section 26 05 73 POWER SYSTEM\nSTUDIES.\n2.8   SERVICE ENTRANCE AVAILABLE FAULT CURRENT LABEL\nProvide label on exterior of switchgear used as service equipment listing\nthe maximum available fault current at that location.  Include on the\nlabel the date that the fault calculation was performed and the contact\ninformation for the organization that completed the calculation.  Locate\nthis self-adhesive warning label on the outside of the switchgear.\nProvide label format as indicated.\nPART 3   EXECUTION\n3.1   INSTALLATION\nConform to NFPA 70 and to the requirements specified herein.\nProvide new equipment and materials unless indicated or specified\notherwise.\n3.3   INSTALLATION OF EQUIPMENT AND ASSEMBLIES\nInstall and connect equipment furnished under this section as indicated on\nproject drawings, the approved shop drawings, and as specified herein.\n3.3.1   Switchgear\nIEEE C37.20.1.\n3.3.2   Meters and Instrument Transformers\nANSI C12.1.\n3.3.3   Field Applied Painting\nWhere field painting of enclosures is required to correct damage to the\nmanufacturer's factory applied coatings, provide manufacturer's\nrecommended coatings and apply in accordance with manufacturer's\ninstructions.\n3.3.4   Galvanizing Repair\nRepair damage to galvanized coatings using ASTM A780/A780M, zinc rich\npaint, for galvanizing damaged by handling, transporting, cutting,\nwelding, or bolting.  Do not heat surfaces that repair paint has been\napplied to.\n3.3.5   Field Fabricated Nameplate Mounting\nProvide number, location, and letter designation of nameplates as\nindicated.  Fasten nameplates to the device with a minimum of two\nsheet-metal screws or two rivets.\n3.4   FOUNDATION FOR EQUIPMENT AND ASSEMBLIES\n3.4.2   Interior Location\nMount switchgear on concrete slab as follows:\na.  Unless otherwise indicated, provide the slab with dimensions at least\n100 mm 4 inches thick.\nb.  Install slab such that the top of the concrete slab is approximately\n100 mm 4 inches above the finished grade.\nc.  Provide edges above grade with 15 mm 1/2 inch chamfer.\nPage 14\n",
+          "width": null,
+          "height": null,
+          "used_ocr": false,
+          "readable": true,
+          "blocks": [],
+          "tables": []
+        },
+        {
+          "page": 15,
+          "normalized_text": "d.  Provide slab of adequate size to project at least 200 mm 8 inches\nbeyond the equipment.\ne.  Provide conduit turnups and cable entrance space required by the\nequipment to be mounted.\nf.  Seal voids around conduit openings in slab with water- and\noil-resistant caulking or sealant.\ng.  Cut off and bush conduits 75 mm 3 inches above slab surface.\nh.  Provide concrete work as specified in Section 03 30 00 CAST-IN-PLACE\nCONCRETE.\n3.5   FIELD QUALITY CONTROL\nSubmit Required Settings of breakers to the Contracting Officer after\napproval of switchgear and at least 30 days in advance of their\nrequirement.\n3.5.1   Performance of Acceptance Checks and Tests\nPerform in accordance with the manufacturer's recommendations and include\nthe following visual and mechanical inspections and electrical tests,\nperformed in accordance with NETA ATS.\n3.5.1.1   Switchgear\na.  Visual and Mechanical Inspection per NETA ATS 7.1 A and values per\n7.1 C.\n(1)  Compare equipment nameplate data with specifications and approved\nshop drawings.\n(2)  Inspect physical, electrical, and mechanical condition.\n(3)  Verify appropriate anchorage, required area clearances, and\ncorrect alignment.\n(4)  Clean switchgear and verify shipping bracing, loose parts, and\ndocumentation shipped inside cubicles have been removed.\n(5)  Inspect all doors, panels, and sections for paint, dents,\nscratches, fit, and missing hardware.\n(6)  Verify that circuit breaker sizes and types correspond\nto approved shop drawings as well as to the circuit breaker’s\naddress for microprocessor-communication packages.\n(7)  Verify that current transformer ratios correspond to approved\nshop drawings.\n(8)  Inspect all bolted electrical connections for high resistance\nusing low-resistance ohmmeter, verifying  tightness of accessible\nbolted electrical connections by calibrated torque-wrench method,\nor performing thermographic survey.\n(9)  Confirm correct operation and sequencing of electrical and\nmechanical interlock systems.\n(10) Confirm correct application of manufacturer's recommended\nlubricants.\n(11) Inspect insulators for evidence of physical damage or\ncontaminated surfaces.\n(12) Verify correct barrier and shutter installation and operation.\n(13) Exercise all active components.\nPage 15\n",
+          "width": null,
+          "height": null,
+          "used_ocr": false,
+          "readable": true,
+          "blocks": [],
+          "tables": []
+        },
+        {
+          "page": 16,
+          "normalized_text": "(14) Inspect all mechanical indicating devices for correct operation.\n(15) Verify that filters are in place and vents are clear.\n(16) Test operation, alignment, and penetration of instrument\ntransformer withdrawal disconnects.\n(17) Inspect control power transformers.\n b.  Electrical Tests per NETA ATS 7.1 B and values per 7.1 D.\n(1)  Perform insulation-resistance tests on each bus section.\n(2)  Perform dielectric withstand voltage tests.\n(3)  Perform insulation-resistance test on control wiring; Do not\nperform this test on wiring connected to solid-state components.\n(4)  Perform control wiring performance test.\n(5)  Perform primary current injection tests on the entire current\ncircuit in each section of assembly.\n3.5.1.2   Circuit Breakers - Low Voltage - Power\na.  Visual and Mechanical Inspection per NETA ATS 7.6.1.2 A and values\n7.6.1.2 C.\n(1)  Compare nameplate data with specifications and approved shop\ndrawings.\n(2)  Inspect physical and mechanical condition.\n(3)  Inspect anchorage, alignment, and grounding.\n(4)  Verify that all maintenance devices are available for servicing\nand operating the breaker.\n(5)  Inspect arc chutes.\n(6)  Inspect moving and stationary contacts for condition, wear, and\nalignment.\n(7)  Verify that primary and secondary contact wipe and other\ndimensions vital to satisfactory operation of the breaker are\ncorrect.\n(8)  Perform all mechanical operator and contact alignment tests on\nboth the breaker and its operating mechanism.\n(9)  Inspect all bolted electrical connections for high resistance\nusing low-resistance ohmmeter, verifying  tightness of accessible\nbolted electrical connections by calibrated torque-wrench method,\nor performing thermographic survey.\n(10) Verify cell fit and element alignment.\n(11) Verify racking mechanism.\n(12) Confirm correct application of manufacturer's recommended\nlubricants.\nb.  Electrical Tests per NETA ATS 7.6.1.2 B and values 7.6.1.2 D.\n(1)  Perform contact-resistance tests on each breaker.\n(2)  Perform insulation-resistance tests.\n(3)  Adjust Breaker(s) for final settings in accordance with\nDesigner of Record provided settings.\n(4)  Determine long-time minimum pickup current by primary current\ninjection.\n(5)  Determine long-time delay by primary current injection.\nPage 16\n",
+          "width": null,
+          "height": null,
+          "used_ocr": false,
+          "readable": true,
+          "blocks": [],
+          "tables": []
+        },
+        {
+          "page": 17,
+          "normalized_text": "(6)  Determine short-time pickup and delay by primary current\ninjection.\n(7)  Determine ground-fault pickup and delay by primary current\ninjection.\n(8)  Determine instantaneous pickup value by primary current injection.\n(9)  Activate auxiliary protective devices, such as ground-fault or\nundervoltage relays, to ensure operation of shunt trip devices;\nCheck the operation of electrically-operated breakers in their\ncubicle.\n(10) Verify correct operation of any auxiliary features such as trip\nand pickup indicators, zone interlocking, electrical close and\ntrip operation, trip-free, and antipump function.\n(11) Verify operation of charging mechanism.\n3.5.1.3   Current Transformers\na.  Visual and Mechanical Inspection per NETA ATS 7.10.1 A and values\n7.10.1 C.\n(1)  Compare equipment nameplate data with specifications and approved\nshop drawings.\n(2)  Inspect physical and mechanical condition.\n(3)  Verify correct connection.\n(4)  Verify that adequate clearances exist between primary and\nsecondary circuit.\n(5)  Inspect all bolted electrical connections for high resistance\nusing low-resistance ohmmeter, verifying  tightness of accessible\nbolted electrical connections by calibrated torque-wrench method,\nor performing thermographic survey.\n(6)  Verify that all required grounding and shorting connections\nprovide good contact.\n b.  Electrical Tests per NETA ATS 7.10.1 B and values 7.10.1 D.\n(1)  Perform resistance measurements through all bolted connections\nwith low-resistance ohmmeter, if applicable.\n(2)  Perform insulation-resistance tests.\n(3)  Perform polarity tests.\n(4)  Perform ratio-verification tests.\n3.5.1.4   Metering and Instrumentation\na.  Visual and Mechanical Inspection per NETA ATS 7.11.2 A and values\n7.11.2 C.\n(1)  Compare equipment nameplate data with specifications and approved\nshop drawings.\n(2)  Inspect physical and mechanical condition.\n(3)  Verify tightness of electrical connections.\nb.  Electrical Tests per NETA ATS 7.11.2 B and values 7.11.2 D.\nPage 17\n",
+          "width": null,
+          "height": null,
+          "used_ocr": false,
+          "readable": true,
+          "blocks": [],
+          "tables": []
+        },
+        {
+          "page": 18,
+          "normalized_text": "(1)  Determine accuracy of meters at 25, 50, 75, and 100 percent of\nfull scale.\n(2)  Calibrate watthour meters according to manufacturer's published\ndata.\n(3)  Verify all instrument multipliers.\n(4)  Electrically confirm that current transformer and voltage\ntransformer secondary circuits are intact.\n3.5.1.5   Grounding System\na.  Visual and Mechanical Inspection per NETA ATS 7.13 A and values 7.13\nC.\n(1)  Inspect ground system for compliance with contract plans and\nspecifications.\n b.  Electrical Tests per NETA ATS 7.13 B and values 7.13 D.\n(1)  IEEE 81.  Perform ground-impedance measurements utilizing the\nfall-of-potential method.  On systems consisting of\ninterconnected ground rods, perform tests after interconnections\nare complete.  On systems consisting of a single ground rod\nperform tests before any wire is connected.  Take measurements in\nnormally dry weather, not less than 48 hours after rainfall.  Use\na portable ground resistance tester in accordance with\nmanufacturer's instructions to test each ground or group of\ngrounds.  Use an instrument equipped with a meter reading\ndirectly in ohms or fractions thereof to indicate the ground\nvalue of the ground rod or grounding systems under test.\n(2)  Submit the measured ground resistance of each ground rod and\ngrounding system, indicating the location of the rod and\ngrounding system.  Include the test method and test setup (i.e.,\npin location) used to determine ground resistance and soil\nconditions at the time the measurements were made.\n3.5.1.6   Cybersecurity Installation\nProvide product information for all components in switchgear that need\ncybersecurity documentation.  See Section 25 05 11 CYBERSECURITY FOR\nFACILITY-RELATED CONTROL SYSTEMS.\n3.5.2   Follow-Up Verification\nUpon completion of acceptance checks, settings, and tests, show by\ndemonstration in service that circuits and devices are in good operating\ncondition and properly performing the intended function. Trip circuit\nbreakers by operation of each protective device.  Test each item to\nperform its function not less than three times.  As an exception to\nrequirements stated elsewhere in the contract, provide the Contracting\nOfficer 5 working days advance notice of the dates and times for checks,\nsettings, and tests.\n        -- End of Section --\nPage 18\n",
+          "width": null,
+          "height": null,
+          "used_ocr": false,
+          "readable": true,
+          "blocks": [],
+          "tables": []
+        }
+      ],
+      "blocks": [],
+      "tables": []
+    },
+    "submittal-a": {
+      "sha256": "4c112588f3ff8a86a9881414f2ec463a7baa34cb9eefce01c7f97798fb919a1f",
+      "parser_version": "eval-reference-pymupdf-v1",
+      "parser_config_hash": "text-v1",
+      "pages": [
+        {
+          "page": 1,
+          "normalized_text": "Vendor A Electric - SYNTHETIC SUBMITTAL - Project Alpha\nFictional equipment. No real manufacturer or model is represented.\nTable 1 - Equipment ratings\nAssembly SCCR |\n100 kA rms symmetrical at 600.0 V AC, 60 Hz\nShort-time withstand |\n100 kA rms symmetrical at 480 V AC, 60 Hz, for\n0.5 seconds\nBreaker interrupting rating |\n100 kA rms symmetrical at 480 V AC, 60 Hz\nRemote racking |\nProvided, operable from at least 20 feet away\nMain breaker ground-fault protection |\nResidual type sensing provided\nEquipment label |\nSuitable for use as service equipment\nProtective relay communications |\nModbus TCP over Ethernet\nPage 1\n",
+          "width": null,
+          "height": null,
+          "used_ocr": false,
+          "readable": true,
+          "blocks": [],
+          "tables": []
+        }
+      ],
+      "blocks": [],
+      "tables": []
+    },
+    "design-tests": {
+      "sha256": "9a4452f7cebd2f79efcc6bd978395f727f176133efdd9cb31cbfa6d9e9ec2dc6",
+      "parser_version": "eval-reference-pymupdf-v1",
+      "parser_config_hash": "text-v1",
+      "pages": [
+        {
+          "page": 1,
+          "normalized_text": "Vendor A Electric - SYNTHETIC DESIGN TEST DOCUMENT\nDesign test report supplied\nTest references: IEEE C37.20.1 and UL 1558\nFixture attachment only; not a real test certificate or certification claim.\nPage 1\n",
+          "width": null,
+          "height": null,
+          "used_ocr": false,
+          "readable": true,
+          "blocks": [],
+          "tables": []
+        }
+      ],
+      "blocks": [],
+      "tables": []
+    },
+    "bid-a-pdf": {
+      "sha256": "0b651432ffb9af90d34672c1e7bf876e0fc35f2b5677dfbf6ea560b096be5fd4",
+      "parser_version": "eval-reference-pymupdf-v1",
+      "parser_config_hash": "text-v1",
+      "pages": [
+        {
+          "page": 1,
+          "normalized_text": "Vendor A Electric - SYNTHETIC BID - Project Alpha\nFictional vendor; all prices are synthetic test values, not market estimates.\nBase price: USD 100000\nSwitchgear assembly: included\nDesign-test documentation: included\nRemote racking mechanism: included\nPage 1\n",
+          "width": null,
+          "height": null,
+          "used_ocr": false,
+          "readable": true,
+          "blocks": [],
+          "tables": []
+        }
+      ],
+      "blocks": [],
+      "tables": []
+    },
+    "bid-b-xlsx": {
+      "sha256": "0908390f069dc2dbaf31ea4eff5308f4fd2884297082e1a9249eb9ef8dc38488",
+      "parser_version": "eval-reference-openpyxl-v1",
+      "parser_config_hash": "cells-v1",
+      "pages": [],
+      "blocks": [],
+      "tables": [
+        {
+          "table_id": "Bid",
+          "page": null,
+          "cells": [
+            {
+              "row": 0,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "text": "Vendor B Electric - SYNTHETIC BID - Project Alpha",
+              "is_header": false,
+              "bbox": null
+            },
+            {
+              "row": 1,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "text": "Fictional vendor; all prices are synthetic test values, not market estimates.",
+              "is_header": false,
+              "bbox": null
+            },
+            {
+              "row": 2,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "text": "Base price: USD 95000",
+              "is_header": false,
+              "bbox": null
+            },
+            {
+              "row": 3,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "text": "Switchgear assembly: included",
+              "is_header": false,
+              "bbox": null
+            },
+            {
+              "row": 4,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "text": "Design-test documentation: included",
+              "is_header": false,
+              "bbox": null
+            },
+            {
+              "row": 5,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "text": "Remote racking mechanism: included",
+              "is_header": false,
+              "bbox": null
+            }
+          ],
+          "bbox": null,
+          "section_path": null,
+          "caption": null,
+          "sheet": "Bid",
+          "continues_table_id": null
+        }
+      ]
+    }
+  }
+}

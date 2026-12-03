@@ -1,10 +1,6 @@
-"""Synthetic data generator. Built by lane CX-1."""
+"""One command: python -m evals.generators."""
 
-
-def main() -> int:
-    """Write the dev cases and their ground truth."""
-    raise NotImplementedError
-
+from .dataset import main
 
 if __name__ == "__main__":
     raise SystemExit(main())
