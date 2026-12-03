@@ -1,9 +1,215 @@
-"""Minimum, maximum, range and tolerance checks."""
+"""Specialists call validate_numeric with the quantity type established from evidence."""
 
-from procurement_core.schemas.requirements import Requirement, StatedValue
+import re
+from math import isclose, isfinite
+
+from procurement_core.schemas.common import Evidence
+from procurement_core.schemas.requirements import (
+    Comparator,
+    MeasurementBasis,
+    Requirement,
+    RequirementKind,
+    StatedValue,
+)
 from procurement_core.validators.base import ValidationResult
+from procurement_core.validators.units import (
+    _basis_with_unit,
+    _from_text,
+    _unit_parts,
+    _unstated_basis,
+    compare_basis,
+    to_unit,
+)
+
+_TOLERANCE = re.compile(
+    r"(?:±|\+\s*/\s*[-−]|\btolerance\s*(?:of\s+|:\s*)?)\s*(\d+(?:\.\d+)?)\s*%"
+    r"|(?<![\d.])(\d+(?:\.\d+)?)\s*%\s+tolerance\b",
+    re.IGNORECASE,
+)
+_NUMBER = r"[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][+-]?\d+)?|[+-]?\.\d+"
 
 
-def validate_numeric(requirement: Requirement, provided: StatedValue) -> ValidationResult:
-    """Compare a stated value. A different basis is never pass or fail."""
-    raise NotImplementedError
+def _quote_matches(value: StatedValue, evidence: Evidence | None) -> bool:
+    """Require one compatible quantity in the quote, or abstain if it is ambiguous."""
+    if evidence is None or not evidence.verified or not value.unit:
+        return False
+    unit = rf"(?:{re.escape(value.unit)}|[^\W\d_]+|%)"
+    quantity = re.compile(
+        rf"(?<![\w.,])(?P<first>{_NUMBER})(?![\d.,])"
+        rf"(?:\s*(?P<first_unit>{unit})?\s*(?:[-–—]|\bto\b)\s*"
+        rf"(?P<last>{_NUMBER})(?![\d.,]))?\s*(?P<unit>{unit})(?!\w)"
+    )
+    observed = {}
+    target, _ = _unit_parts(value.unit)
+    for match in quantity.finditer(evidence.quote):
+        numbers = [match["first"], match["last"] or match["first"]]
+        units = [match["first_unit"] or match["unit"], match["unit"]]
+        bounds = []
+        for number, source in zip(numbers, units, strict=True):
+            magnitude = float(number.replace(",", ""))
+            if not isfinite(magnitude):
+                return False
+            converted = to_unit(StatedValue(unit=source, value_min=magnitude), target)
+            if converted is None:
+                break
+            bounds.append(converted.value_min)
+        if len(bounds) == 2:
+            epsilons = tuple(0.0 if _unit_parts(source)[0] == target else 1e-12 for source in units)
+            pair = tuple(bounds)
+            if pair in observed:
+                epsilons = tuple(map(min, epsilons, observed[pair]))
+            observed[pair] = epsilons
+    if len(observed) != 1:
+        return False
+    (low, high), (low_epsilon, high_epsilon) = observed.popitem()
+    if value.value_min is None and value.value_max is None:
+        return False
+    if (value.value_min is None or value.value_max is None) and low != high:
+        return False
+    return all(
+        extracted is None or isclose(extracted, quoted, rel_tol=epsilon)
+        for extracted, quoted, epsilon in (
+            (value.value_min, low, low_epsilon),
+            (value.value_max, high, high_epsilon),
+        )
+    )
+
+
+def _describe(value: StatedValue) -> str:
+    if value.value_text:
+        return value.value_text
+    low, high = value.value_min, value.value_max
+    if low == high:
+        bounds = "unstated" if low is None else f"{low:g}"
+    elif low is None:
+        bounds = f"up to {high:g}"
+    elif high is None:
+        bounds = f"at least {low:g}"
+    else:
+        bounds = f"{low:g} to {high:g}"
+    return f"{bounds} {value.unit or ''}".strip()
+
+
+def validate_numeric(
+    requirement: Requirement,
+    provided: StatedValue,
+    *,
+    quantity_type: str,
+    provided_evidence: Evidence | None = None,
+    project_defaults: MeasurementBasis | None = None,
+) -> ValidationResult:
+    """Compare the submitted bounds against the allowed bounds, inclusively."""
+    required_text = requirement.text
+    provided = _from_text(provided)
+    provided_text = _describe(provided)
+
+    def result(outcome, reason):
+        return ValidationResult(
+            outcome=outcome, reason=reason, required=required_text, provided=provided_text
+        )
+
+    expected, comparator = requirement.value, requirement.comparator
+    if (
+        requirement.kind is not RequirementKind.NUMERIC
+        or requirement.unresolved_options
+        or expected is None
+        or comparator is None
+    ):
+        return result("insufficient_data", "The spec does not state a resolved numeric limit.")
+
+    expected = _from_text(expected)
+    required_basis, provided_basis = _basis_with_unit(expected), _basis_with_unit(provided)
+    if required_basis is None or provided_basis is None:
+        return result("insufficient_data", "The unit and extracted AC/DC basis conflict.")
+    if project_defaults is not None:
+        required_basis = required_basis.model_copy(
+            update={
+                field: getattr(project_defaults, field)
+                for field in ("voltage_v", "frequency_hz")
+                if getattr(required_basis, field) is None
+            }
+        )
+    if issue := compare_basis(required_basis, provided_basis, quantity_type):
+        return result(issue.outcome, issue.reason)
+    unstated = _unstated_basis(required_basis, provided_basis, quantity_type)
+    note = (
+        f" Measurement basis not stated in either document: {', '.join(unstated)}."
+        if unstated
+        else ""
+    )
+
+    if not expected.unit or not provided.unit:
+        return result("insufficient_data", "The spec or submittal does not state a unit." + note)
+    target, _ = _unit_parts(expected.unit)
+    converted = to_unit(provided, target)
+    if converted is None:
+        return result(
+            "not_comparable",
+            f"The submitted unit {provided.unit!r} cannot be converted to {expected.unit!r}."
+            + note,
+        )
+    if not _quote_matches(expected, requirement.evidence) or not _quote_matches(
+        provided, provided_evidence
+    ):
+        return result("insufficient_data", "The extracted value does not match quoted text." + note)
+
+    low = expected.value_min if comparator is not Comparator.MAXIMUM else None
+    high = expected.value_max if comparator is not Comparator.MINIMUM else None
+    if comparator is Comparator.EQUAL:
+        if low is None or low != high:
+            return result("insufficient_data", "The nominal value is not a single number." + note)
+        tolerances = {float(before or after) for before, after in _TOLERANCE.findall(required_text)}
+        if tolerances:
+            if len(tolerances) != 1 or requirement.tolerance_pct not in (None, *tolerances):
+                return result(
+                    "insufficient_data", "The stated percentage tolerance is unclear." + note
+                )
+            tolerance = abs(low) * (tolerances.pop() / 100)
+            low, high = low - tolerance, low + tolerance
+            if not isfinite(low) or not isfinite(high):
+                return result(
+                    "insufficient_data", "The tolerance exceeds the numeric range." + note
+                )
+
+    offered_low, offered_high = converted.value_min, converted.value_max
+    source, _ = _unit_parts(provided.unit)
+    epsilon = 1e-12 if source != target else 0.0
+
+    def below(left: float, right: float) -> bool:
+        return left < right and not isclose(left, right, rel_tol=epsilon)
+
+    limits = (
+        f"{low:g} to {high:g}"
+        if low is not None and high is not None
+        else f"at least {low:g}"
+        if low is not None
+        else f"at most {high:g}"
+    )
+    description = f"The submitted value ({_describe(converted)})"
+    if offered_low is not None and offered_high is not None:
+        outside = (low is not None and below(offered_low, low)) or (
+            high is not None and below(high, offered_high)
+        )
+        overlaps = (low is None or not below(offered_high, low)) and (
+            high is None or not below(high, offered_low)
+        )
+        if outside and overlaps:
+            return result(
+                "insufficient_data",
+                f"{description} crosses the required limits ({limits} {target})." + note,
+            )
+    if (
+        (low is not None and offered_high is not None and below(offered_high, low))
+        or (high is not None and offered_low is not None and below(high, offered_low))
+        or (low is not None and offered_low is not None and below(offered_low, low))
+        or (high is not None and offered_high is not None and below(high, offered_high))
+    ):
+        return result(
+            "fail", f"{description} falls outside the allowed limits ({limits} {target})." + note
+        )
+    if (low is not None and offered_low is None) or (high is not None and offered_high is None):
+        return result(
+            "insufficient_data",
+            "The submittal does not state the bounds needed to compare." + note,
+        )
+    return result("pass", f"{description} meets the limits ({limits} {target})." + note)
