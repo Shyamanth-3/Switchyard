@@ -1,0 +1,357 @@
+{
+ "items": [
+  {
+   "id": "1.4-a",
+   "results": [
+    {
+     "quote": "Government approval is required for submittals with a \"G\" or \"S\" classification.",
+     "subject": "Government approval for G or S classified submittals",
+     "kind": "qualitative"
+    },
+    {
+     "quote": "Submittals not having a \"G\" or \"S\" classification are for Contractor Quality Control approval.",
+     "subject": "Contractor Quality Control approval for non\u2011G/S classified submittals",
+     "kind": "qualitative"
+    },
+    {
+     "quote": "When used, a code following the \"G\" classification identifies the office that will review the submittal for the Government.",
+     "subject": "Code identifies reviewing Government office for G classified submittals",
+     "kind": "qualitative"
+    }
+   ]
+  },
+  {
+   "id": "2.2.1-intro",
+   "results": []
+  },
+  {
+   "id": "2.2.1-a",
+   "results": [
+    {
+     "quote": "Voltage rating: 480Y/277 volts AC, 3-phase, 4-wire, 60 Hz, solidly grounded wye.",
+     "subject": "Voltage rating",
+     "kind": "feature"
+    }
+   ]
+  },
+  {
+   "id": "2.2.1-b",
+   "results": [
+    {
+     "quote": "Continuous current rating of the main bus: 3200 amperes.",
+     "subject": "Main bus continuous current rating",
+     "kind": "numeric",
+     "value_text": "3200 amperes",
+     "value_min": 3200,
+     "value_max": 3200,
+     "unit": "A",
+     "comparator": "equal",
+     "rating_term": "Continuous current rating"
+    }
+   ]
+  },
+  {
+   "id": "2.2.1-c",
+   "results": [
+    {
+     "quote": "Short-circuit current rating: 100000 rms symmetrical amperes.",
+     "subject": "Short-circuit current rating",
+     "kind": "numeric",
+     "value_text": "100000 rms symmetrical amperes",
+     "value_min": 100000,
+     "value_max": 100000,
+     "unit": "A",
+     "comparator": "equal",
+     "rating_term": "Short-circuit current rating"
+    }
+   ]
+  },
+  {
+   "id": "2.2.1-d",
+   "results": [
+    {
+     "quote": "The assembly must be rated to withstand mechanical forces exerted during short\u2011circuit conditions when connected directly to a power source having available fault current of 100000 amperes symmetrical at rated voltage.",
+     "subject": "Mechanical force withstand rating",
+     "kind": "feature"
+    }
+   ]
+  },
+  {
+   "id": "2.2.1-e",
+   "results": [
+    {
+     "quote": "The bus system must have a minimum ANSI short\u2011circuit withstand rating of 100000 amperes symmetrical tested in accordance with IEEE C37.20.1, CSA C22.2 No. 31, and UL 1558.",
+     "subject": "ANSI short\u2011circuit withstand rating",
+     "kind": "numeric",
+     "value_text": "100000 amperes symmetrical",
+     "value_min": 100000,
+     "unit": "A",
+     "comparator": "minimum",
+     "rating_term": "ANSI short\u2011circuit withstand rating",
+     "standards": [
+      "IEEE C37.20.1",
+      "CSA C22.2 No. 31",
+      "UL 1558"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2.2.1-f",
+   "results": [
+    {
+     "quote": "UL listed and labeled as service entrance equipment.",
+     "subject": "UL listing",
+     "kind": "standard",
+     "standards": [
+      "UL"
+     ]
+    },
+    {
+     "quote": "Equipment must be labeled suitable for use as service equipment.",
+     "subject": "Service equipment labeling",
+     "kind": "feature"
+    }
+   ]
+  },
+  {
+   "id": "2.2.1-g",
+   "results": [
+    {
+     "quote": "short\u2011time withstand current must be at least 100 kA rms symmetrical at 480 V AC, 60 Hz, for 0.5 seconds.",
+     "subject": "Short\u2011time withstand current",
+     "kind": "numeric",
+     "value_text": "100 kA rms symmetrical",
+     "value_min": 100,
+     "unit": "kA",
+     "comparator": "minimum",
+     "voltage_v": 480,
+     "frequency_hz": 60,
+     "duration_s": 0.5,
+     "rating_term": "short\u2011time withstand current"
+    }
+   ]
+  },
+  {
+   "id": "2.2.3-intro",
+   "results": []
+  },
+  {
+   "id": "2.2.3-a",
+   "results": [
+    {
+     "quote": "IEEE C37.13. 120 Vac electrically operated drawout, unfused, low-voltage power circuit breaker with a short-circuit current rating of 100000 rms amperes symmetrical at 480 volts.",
+     "subject": "Standard compliance",
+     "kind": "standard",
+     "standards": [
+      "IEEE C37.13"
+     ]
+    },
+    {
+     "quote": "IEEE C37.13. 120 Vac electrically operated drawout, unfused, low-voltage power circuit breaker with a short-circuit current rating of 100000 rms amperes symmetrical at 480 volts.",
+     "subject": "Voltage rating",
+     "kind": "numeric",
+     "value_text": "120 Vac",
+     "value_min": 120,
+     "value_max": 120,
+     "unit": "V",
+     "comparator": "equal"
+    },
+    {
+     "quote": "IEEE C37.13. 120 Vac electrically operated drawout, unfused, low-voltage power circuit breaker with a short-circuit current rating of 100000 rms amperes symmetrical at 480 volts.",
+     "subject": "Short\u2011circuit current rating",
+     "kind": "numeric",
+     "value_text": "100000 rms amperes",
+     "value_min": 100000,
+     "value_max": null,
+     "unit": "A",
+     "comparator": "minimum",
+     "voltage_v": 480,
+     "rating_term": "short\u2011circuit current rating"
+    }
+   ]
+  },
+  {
+   "id": "2.2.3-b",
+   "results": [
+    {
+     "quote": "Breaker frame size: 3200 A main",
+     "subject": "Main breaker frame size",
+     "kind": "numeric",
+     "value_text": "3200 A",
+     "value_min": 3200,
+     "value_max": 3200,
+     "unit": "A",
+     "comparator": "equal"
+    },
+    {
+     "quote": "800 A distribution.",
+     "subject": "Distribution breaker frame size",
+     "kind": "numeric",
+     "value_text": "800 A",
+     "value_min": 800,
+     "value_max": 800,
+     "unit": "A",
+     "comparator": "equal"
+    }
+   ]
+  },
+  {
+   "id": "2.2.3-c",
+   "results": [
+    {
+     "quote": "Equip electrically operated breakers with motor-charged, stored-energy closing mechanism to permit rapid and safe closing of the breaker against fault currents within the short time rating of the breaker, independent of the operator's strength or effort in closing the handle.",
+     "subject": "Closing mechanism type",
+     "kind": "feature"
+    }
+   ]
+  },
+  {
+   "id": "2.2.3-d",
+   "results": [
+    {
+     "quote": "Provide relays capable of communicating with Modbus TCP.",
+     "subject": "Relay communication protocol",
+     "kind": "feature"
+    },
+    {
+     "quote": "Relays must be equipped with self-checking diagnostics.",
+     "subject": "Relay self\u2011checking diagnostics",
+     "kind": "feature"
+    },
+    {
+     "quote": "Provide a microprocessor-based relay equipped with the following combination of functions including protection, monitoring, control, automation, and reporting functions.",
+     "subject": "Microprocessor\u2011based relay functions",
+     "kind": "feature"
+    },
+    {
+     "quote": "Provide test switches for testing or protective relay. Provide a switch for each function.",
+     "subject": "Test switches for relay functions",
+     "kind": "feature"
+    },
+    {
+     "quote": "(1) Overcurrent protection with time overcurrent elements for phase, neutral, and ground.",
+     "subject": "Overcurrent protection elements",
+     "kind": "feature"
+    },
+    {
+     "quote": "(2) Under- and overvoltage elements for protection and control schemes.",
+     "subject": "Under\u2011 and overvoltage protection elements",
+     "kind": "feature"
+    },
+    {
+     "quote": "(3) Frequency protection with under and overfrequency elements for detection of power system frequency disturbances.",
+     "subject": "Frequency protection elements",
+     "kind": "feature"
+    }
+   ]
+  },
+  {
+   "id": "2.2.6-a",
+   "results": [
+    {
+     "quote": "Provide a remote racking mechanism to allow an operator to rack a circuit breaker in or out from at least 20 feet away from the front of the equipment.",
+     "subject": "Remote racking distance",
+     "kind": "numeric",
+     "value_text": "20 feet",
+     "value_min": 20,
+     "value_max": null,
+     "unit": "ft",
+     "comparator": "minimum"
+    }
+   ]
+  },
+  {
+   "id": "2.2.7-intro",
+   "results": [
+    {
+     "quote": "Equip main and distribution breakers with a solid-state tripping system consisting of three current sensors and a microprocessor-based trip unit that provides true rms sensing adjustable time-current circuit protection.",
+     "subject": "Solid\u2011state tripping system",
+     "kind": "feature"
+    }
+   ]
+  },
+  {
+   "id": "2.2.7-a",
+   "results": [
+    {
+     "quote": "Current sensors ampere rating: the same as the breaker frame rating.",
+     "subject": "Current sensor ampere rating",
+     "kind": "feature",
+     "condition": "the same as the breaker frame rating"
+    }
+   ]
+  },
+  {
+   "id": "2.2.7-b",
+   "results": [
+    {
+     "quote": "Trip unit ampere rating: 3200 A main",
+     "subject": "Main trip unit ampere rating",
+     "kind": "numeric",
+     "value_text": "3200 A",
+     "value_min": 3200,
+     "value_max": 3200,
+     "unit": "A",
+     "comparator": "equal"
+    },
+    {
+     "quote": "800 A distribution.",
+     "subject": "Distribution trip unit ampere rating",
+     "kind": "numeric",
+     "value_text": "800 A",
+     "value_min": 800,
+     "value_max": 800,
+     "unit": "A",
+     "comparator": "equal"
+    }
+   ]
+  },
+  {
+   "id": "2.2.7-c",
+   "results": [
+    {
+     "quote": "Ground fault protection: residual type sensing on the main breaker.",
+     "subject": "Ground fault protection type",
+     "kind": "feature"
+    }
+   ]
+  },
+  {
+   "id": "2.2.7-d",
+   "results": [
+    {
+     "quote": "(1) Breakers: include long delay pick\u2011up and time settings and indication of cause of circuit breaker trip.",
+     "subject": "Long delay pick\u2011up and trip cause indication",
+     "kind": "feature"
+    },
+    {
+     "quote": "(2) Main breakers: include short delay pick\u2011up and time settings, instantaneous settings, and ground fault settings.",
+     "subject": "Main breaker short delay and instantaneous settings",
+     "kind": "feature"
+    },
+    {
+     "quote": "(3) Distribution breakers: include short delay pick\u2011up and time settings and instantaneous settings.",
+     "subject": "Distribution breaker short delay and instantaneous settings",
+     "kind": "feature"
+    },
+    {
+     "quote": "(7) Main and distribution breakers: include provisions for communication via a network twisted pair cable for remote monitoring and control. Provide Modbus TCP communications protocol.",
+     "subject": "Communication via twisted\u2011pair cable with Modbus TCP",
+     "kind": "feature"
+    },
+    {
+     "quote": "(8) For electronic trip units rated for or adjustable to 1200 amperes or higher, provide arc energy reduction capability with an energy\u2011reducing maintenance switch with local status indicator.",
+     "subject": "Arc energy reduction capability",
+     "kind": "feature",
+     "condition": "for electronic trip units rated for or adjustable to 1200 amperes or higher",
+     "value_text": "1200 amperes",
+     "value_min": 1200,
+     "value_max": null,
+     "unit": "A",
+     "comparator": "minimum"
+    }
+   ]
+  }
+ ]
+}

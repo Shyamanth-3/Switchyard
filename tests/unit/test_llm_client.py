@@ -62,7 +62,7 @@ def make(monkeypatch, tmp_path):
 
         monkeypatch.setattr(litellm, "completion", completion)
         monkeypatch.setattr(litellm, "supports_response_schema", lambda **_: True)
-        monkeypatch.setattr(litellm, "completion_cost", lambda *a, **k: 0.01)
+        monkeypatch.setattr(litellm, "cost_per_token", lambda **_: (0.005, 0.005))
         client = LLMClient(settings, sleep=sleep, now=lambda: clock[0])
         return SimpleNamespace(client=client, seen=seen, sleeps=sleeps, tmp=tmp_path)
 
@@ -271,3 +271,18 @@ def test_fallback_list_comes_from_the_environment(monkeypatch):
     assert Settings(_env_file=None).llm_fallback_models == ["gemini/a", "gemini/b"]
     monkeypatch.setenv("LLM_FALLBACK_MODELS", "")
     assert Settings(_env_file=None).llm_fallback_models == []
+
+
+def test_next_call_skips_a_model_that_was_just_overloaded(make):
+    t = make([overloaded(), '{"n": 1}', '{"n": 2}'], llm_fallback_models="gemini/b")
+    ask(t, "a")
+    ask(t, "b")
+    assert [c["model"] for c in t.seen] == ["gemini/test", "gemini/b", "gemini/b"]
+
+
+def test_busy_model_is_tried_again_later(make):
+    t = make([overloaded(), '{"n": 1}', '{"n": 2}'], llm_fallback_models="gemini/b")
+    ask(t, "a")
+    t.client._sleep(module.BUSY_SECONDS + 1)
+    ask(t, "b")
+    assert t.seen[-1]["model"] == "gemini/test"

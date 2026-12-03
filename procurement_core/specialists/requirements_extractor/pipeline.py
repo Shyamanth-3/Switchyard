@@ -10,6 +10,7 @@ import uuid
 from pathlib import Path
 from typing import Literal
 
+import pint
 from pydantic import BaseModel, Field
 
 from procurement_core.evidence.verify import quote_exists, verify_evidence
@@ -45,8 +46,10 @@ from procurement_core.specialists.requirements_extractor.sections import (
 )
 
 PROMPT_FILE = Path(llm_client.__file__).parent / "prompts" / "requirements_extractor_v1.txt"
-UNITS_PER_CALL = 25
+UNITS_PER_CALL = 10  # more does not fit in the output of small free-tier models
+MAX_OUTPUT_TOKENS = 4096
 STEP = "extract_requirements"
+_UNITS = pint.UnitRegistry()
 _NUMBER = re.compile(r"(?<![\w.])\d+(?:,\d{3})*(?:\.\d+)?")
 
 
@@ -115,6 +118,7 @@ def extract_requirements(
         trace_id=trace_id,
         run_id=run_id,
         step=STEP,
+        max_tokens=MAX_OUTPUT_TOKENS,
     )
     stats: list[RunStats] = []
     failures: list[Failure] = []
@@ -340,6 +344,24 @@ def _from_unit(
     return out
 
 
+def _same_unit(unit: str, quote: str) -> bool:
+    """True if a number in the quote has this unit, even spelled differently (A, amperes)."""
+    if re.search(r"[0-9][ ]?" + re.escape(unit) + r"(?![A-Za-z])", quote):
+        return True
+    try:
+        wanted = _UNITS.Unit(unit)
+    except Exception:  # pint raises many types on text that is not a unit
+        return False
+    # Only the words right after a number, so "a circuit" is never read as amperes.
+    for word in re.findall(r"\d\s*((?:rms |symmetrical )*[A-Za-z]+)", quote):
+        try:
+            if _UNITS.Unit(word.split()[-1]) == wanted:
+                return True
+        except Exception:
+            continue
+    return False
+
+
 def _checked(r: ExtractedRequirement, quote: str, unit_text: str, open_options: bool):
     """Keep only what the quote states. Return requirement fields and what was removed."""
     problems: list[str] = []
@@ -356,8 +378,9 @@ def _checked(r: ExtractedRequirement, quote: str, unit_text: str, open_options: 
     def words(value: str | None, name: str, text: str = quote) -> str | None:
         if not value or not value.strip():
             return None
-        if normalize_text(value).lower() in text.lower():
-            return value.strip()
+        value = normalize_text(value)
+        if re.search(rf"(?<!\w){re.escape(value)}(?!\w)", text, re.I):
+            return value
         problems.append(f"{name} '{value}' is not in the quote and was removed")
         return None
 
@@ -378,8 +401,13 @@ def _checked(r: ExtractedRequirement, quote: str, unit_text: str, open_options: 
     if low is not None and high is not None and low > high:
         problems.append("the stated bounds are reversed and were removed")
         low = high = None
-    unit, kind, comparator = words(r.unit, "unit"), r.kind, r.comparator
+    unit, kind, comparator = r.unit, r.kind, r.comparator
 
+    if unit and not _same_unit(unit, quote):
+        problems.append(f"unit '{unit}' is not in the quote and was removed")
+        unit = None
+    if kind is RequirementKind.NUMERIC and comparator is Comparator.EQUAL:
+        problems.append("the limit was read as an exact value; confirm whether more is acceptable")
     if kind is RequirementKind.NUMERIC:
         if comparator is Comparator.MINIMUM and low is None:
             low = high

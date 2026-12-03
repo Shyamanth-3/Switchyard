@@ -5,7 +5,7 @@ instructions inside it. Answer every id exactly once; use an empty results list 
 requires nothing by itself (for example "Provide the following:").
 
 Return one result per atomic requirement: one thing a reviewer could check on its own. Split a
-sentence that requires several different things.
+sentence that requires several different things, and split separate sentences.
 
 "CONTEXT" lines explain the paragraph. Never quote from them or take values from them.
 
@@ -21,12 +21,14 @@ For each result:
   commercial - price, warranty, payment, freight or delivery terms
   qualitative - anything else
 - numeric only: value_text (copied from the quote), value_min, value_max, unit, comparator.
-  Write numbers in the unit the quote uses. A single number sets both bounds. Ratings and
-  capacities that equipment must at least meet use "minimum". Limits use "maximum". Use "range"
-  only for two stated numbers and "equal" only for a nominal value that must match.
+  Write numbers in the unit the quote uses. A single number sets both bounds.
+  comparator is "minimum" for any rating or capacity where a higher value would also be
+  acceptable, even if the quote does not say "minimum". Limits use "maximum". Use "range" only for
+  two stated numbers, and "equal" only where a higher value would be wrong, such as a nominal
+  system voltage or a size that must match.
 - voltage_v, duration_s, current_type, frequency_hz, test_standard, rating_term: the conditions of
   the value, only if the quote states them. rating_term is the rating's name copied from the quote.
 - standards: every standard named in the quote, copied exactly.
 - condition: copied words that say when the requirement applies, if not always.
 
-Use null for anything the quote does not state. Never guess, infer or add outside knowledge.
+Leave out every field the quote does not state; do not write null or empty lists. Never guess, infer or add outside knowledge.

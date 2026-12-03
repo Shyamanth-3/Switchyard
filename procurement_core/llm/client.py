@@ -26,6 +26,7 @@ T = TypeVar("T", bound=BaseModel)
 R = TypeVar("R", bound=BaseModel)
 
 _lock = Lock()
+BUSY_SECONDS = 300
 
 
 @dataclass(frozen=True)
@@ -116,6 +117,7 @@ class LLMClient:
     ) -> None:
         self.settings = settings or get_settings()
         self._sleep, self._now = sleep, now
+        self._busy_until: dict[str, float] = {}  # models that were just overloaded
 
     def complete(
         self,
@@ -126,13 +128,14 @@ class LLMClient:
         trace_id: str,
         run_id: str | None = None,
         step: str = "llm",
+        max_tokens: int | None = None,
         context: dict[str, Any] | None = None,
     ) -> LLMResponse[T] | Failure:
         """Return output checked against schema, or a Failure.
 
         `context` is passed to the schema's Pydantic validators.
         """
-        call = _Call(self, system, user, schema, trace_id, context)
+        call = _Call(self, system, user, schema, trace_id, context, max_tokens)
         result = call.run()
         stats = call.stats()
         error = result.error.code.value if isinstance(result, Failure) else None
@@ -161,6 +164,7 @@ class LLMClient:
         trace_id: str,
         run_id: str | None = None,
         step: str = "llm",
+        max_tokens: int | None = None,
     ) -> list[BatchResult[BatchOutput[R]]]:
         """Send up to `size` items per call. `schema` describes one result of one item."""
         ids = list(items)
@@ -174,6 +178,7 @@ class LLMClient:
                 trace_id=trace_id,
                 run_id=run_id,
                 step=step,
+                max_tokens=max_tokens,
                 context={"ids": chunk},
             )
             out.append(BatchResult(chunk, response))
@@ -191,7 +196,8 @@ class _Outage:
 class _Call:
     """One complete() call with its running totals."""
 
-    def __init__(self, client, system, user, schema, trace_id, context) -> None:
+    def __init__(self, client, system, user, schema, trace_id, context, max_tokens) -> None:
+        self.max_tokens, self.cut_off = max_tokens, False
         self.client, self.settings = client, client.settings
         self.system, self.user, self.schema = system, user, schema
         self.trace_id, self.context = trace_id, context
@@ -265,9 +271,8 @@ class _Call:
             if s.llm_cache_enabled:
                 self.save(self.cache_file(self.model), reply)
             return LLMResponse(value, self.stats(), self.requests, False)
-        return self.fail(
-            ErrorCode.LLM_UNAVAILABLE, f"model output never matched the schema: {error[:500]}"
-        )
+        problem = "reply was cut off" if self.cut_off else "output never matched the schema"
+        return self.fail(ErrorCode.LLM_UNAVAILABLE, f"{self.model}: {problem}: {error[:500]}")
 
     def parse(self, text: str) -> BaseModel:
         """Accept JSON wrapped in reasoning, prose or a code fence; Pydantic still decides."""
@@ -317,6 +322,8 @@ class _Call:
             "timeout": self.settings.llm_timeout_seconds,
             "num_retries": 0,  # retries are counted and limited here
         }
+        if self.max_tokens:
+            options["max_tokens"] = self.max_tokens
         if model not in self.no_schema and litellm.supports_response_schema(model=model):
             options["response_format"] = {
                 "type": "json_schema",
@@ -333,6 +340,9 @@ class _Call:
         s = self.settings
         # Start with the model that answered last, so a correction goes to the same model.
         models = [self.model, *(m for m in self.models if m != self.model)]
+        # A model that was just overloaded goes last, so a batch run does not spend a request on it.
+        now = self.client._now()
+        models.sort(key=lambda m: self.client._busy_until.get(m, 0) > now)
         for attempt in range(s.llm_max_retries + 1):
             hint = 0.0
             for model in models:
@@ -340,7 +350,9 @@ class _Call:
                 if not isinstance(result, _Outage):
                     return result
                 hint = max(hint, result.hint)
-                if not result.try_next:  # a rate limit waits for the same model
+                if result.try_next:
+                    self.client._busy_until[model] = self.client._now() + BUSY_SECONDS
+                else:  # a rate limit waits for the same model
                     break
             if attempt < s.llm_max_retries:
                 self.client._sleep(max(2**attempt + random.random(), hint))
@@ -388,14 +400,22 @@ class _Call:
             )
         self.model = model
         self.count(litellm, response)
+        self.cut_off = getattr(response.choices[0], "finish_reason", None) == "length"
         return response.choices[0].message.content or ""
 
     def count(self, litellm, response) -> None:
         usage = getattr(response, "usage", None)
-        self.input_tokens += getattr(usage, "prompt_tokens", 0) or 0
-        self.output_tokens += getattr(usage, "completion_tokens", 0) or 0
+        sent = getattr(usage, "prompt_tokens", 0) or 0
+        received = getattr(usage, "completion_tokens", 0) or 0
+        self.input_tokens += sent
+        self.output_tokens += received
         try:
-            price = litellm.completion_cost(response, model=self.model)
+            # By model name: providers reply with a shortened name that has no listed price.
+            price = sum(
+                litellm.cost_per_token(
+                    model=self.model, prompt_tokens=sent, completion_tokens=received
+                )
+            )
         except Exception:  # unknown price is reported as unknown, never as zero
             price = None
         if price is None or self.cost is None:

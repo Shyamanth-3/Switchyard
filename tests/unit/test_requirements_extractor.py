@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from procurement_core.evidence.verify import quote_exists
+from procurement_core.ingest.normalize import normalize_text
 from procurement_core.llm.client import BatchItem, BatchOutput, BatchResult, LLMResponse
 from procurement_core.schemas.common import ErrorCode, ErrorDetail, Failure, RunStats
 from procurement_core.schemas.documents import DocumentRecord, DocumentType, ParsedDocument
@@ -259,3 +260,51 @@ def test_excerpt_has_a_paragraph_for_every_answer_key_id():
     key = json.loads((FIXTURES / "answer_key.json").read_text(encoding="utf-8"))
     paragraph_ids = {k["requirement_id"] for k in key if k["kind"] != "document"}
     assert paragraph_ids <= ids
+
+
+def test_unit_spelling_and_exact_limits():
+    doc = pdf(BODY + "a. Rated 50 amperes in a box.\nb. Rated 50 gpm in a box.")
+    found, _, _ = run(
+        doc,
+        {
+            "2.1-a": [num("Rated 50 amperes in a box.", value_min=50, unit="A")],
+            "2.1-b": [
+                num(
+                    "Rated 50 gpm in a box.",
+                    value_min=50,
+                    value_max=50,
+                    unit="A",
+                    comparator="equal",
+                )
+            ],
+        },
+    )
+    assert found["2.1-a"].value.unit == "A" and not found["2.1-a"].needs_human_review
+    b = found["2.1-b"]
+    assert b.value.unit is None and "exact value" in b.review_hint
+
+
+def test_recorded_real_reply_covers_the_answer_key():
+    """Replays the replies of the real run on this excerpt (openai/gpt-oss-120b on Groq)."""
+    text = (FIXTURES / "spec_excerpt.txt").read_text(encoding="utf-8")
+    reply = json.loads((FIXTURES / "model_reply.json").read_text(encoding="utf-8"))
+    answers = {i["id"]: [X.model_validate(r) for r in i["results"]] for i in reply["items"]}
+    found, warnings, _ = run(pdf(text), answers)
+    assert warnings == [] and all(r.evidence.verified for r in found.values())
+
+    def plain(value):
+        return normalize_text(value).lower().rstrip(".")
+
+    def match(key):
+        rid, quote = key["requirement_id"], plain(key["quote"])
+        for r in found.values():
+            same_id = r.requirement_id == rid or r.requirement_id.startswith(rid + "-")
+            same_document = key["kind"] == r.kind == "document"
+            mine = plain(r.text)
+            if (same_id or same_document) and (quote in mine or mine in quote):
+                yield r
+
+    key = json.loads((FIXTURES / "answer_key.json").read_text(encoding="utf-8"))
+    assert [k["requirement_id"] for k in key if not list(match(k))] == []
+    # Known model mistake: this rating is a minimum. It must reach a human, never pass silently.
+    assert found["2.2.1-c"].comparator == "equal" and found["2.2.1-c"].needs_human_review
