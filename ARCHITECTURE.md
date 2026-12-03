@@ -330,15 +330,25 @@ Discriminated union on `success`. A deviation is **never** an error.
 ## 8. Specialist pipelines
 
 ### 8.0 Parser routing
-Route by document type, not by detecting tables on each page:
-- **Spec as a PDF:** PyMuPDF text only. Find sections by regex on CSI numbering (`PART n`, `n.n`, `n.n.n`). Skip the table of contents.
-- **Spec as a Word file:** Docling.
+Route by document type and file format:
+- **Digital PDF, any type (specs, datasheets, submittals, bids):** PyMuPDF text and tables. A datasheet is stored with type `submittal`.
+- **Spec sections:** regex on CSI numbering (`PART n`, `n.n`, `n.n.n`). Skip the table of contents. Look for tables only on pages with upright ruled lines.
+- **Word file:** Docling.
 - **CSV or XLSX, any type:** tabular reader.
-- **Datasheet, submittal, bid, schedule or other:** Docling. A datasheet is stored with type `submittal`.
-- **Any page with little or no text (a scan):** Docling with OCR, for every document type.
+- **PDF page with little or no text (a scan):** Docling with OCR, for every document type.
+
+**Second opinion.** The compliance pipeline calls `docling_parser.second_opinion(path, page)` only for pages that hold evidence for a finding. It runs Docling in accurate mode, one page at a time, cached by `(sha256, page, parser_config)`. Docling never runs on whole PDFs by default.
+
+**Cross-check.** `crosscheck.find_conflicts()` compares the value, row label and column headers. Any disagreement emits `TABLE_EXTRACTION_CONFLICT`, and the finding gets `needs_human_review = true`.
+
+**NOTE blocks** in specs are removed at ingest from blocks and page text.
+
+**Footnote marks** are removed from text and recorded as a flag on the cell or block. Circled digits and Unicode superscripts are found by character; letters such as the `b` in `100b` only when the PDF sets them in raised type, because `100 a` may be a unit. Units code must never read a mark as a unit.
+
+**Several values in one cell** (`100 100 85`) stay as they are, with line breaks. Ingest does not split them. `table_ref` keeps the column headers. The voltage labels may instead be in another cell of the same row.
 
 Load Docling models once per process, at API or MCP server startup, never per request.
-The parse cache is unchanged. The config hash must include the route and the OCR setting.
+The parse cache key is unchanged. The config hash must include the route and the OCR setting.
 
 ### 8.1 Requirement extraction
 Spec → sections (§8.0) → atomic requirements, focusing on Part 2 (Products) and §1.4 (Submittals).
