@@ -31,11 +31,24 @@ _LABELS = {
     "frequency_hz": "frequency",
     "other": "measurement conditions",
 }
-_SCALAR = re.compile(
-    r"\s*([+-]?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?"
-    r"|[+-]?\.[0-9]+)\s*([^0-9,]+?)\s*"
+_NUMBER = (
+    r"[+-]?(?:(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,3}(?:[ \u00a0\u202f][0-9]{3})+|"
+    r"[0-9]+)(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
 )
+_SCALAR = re.compile(rf"\s*({_NUMBER})\s*([^0-9,]+?)\s*")
 _CURRENT_SUFFIX = re.compile(r"(kA|A|kV|V)\s*(AC|DC)", re.IGNORECASE)
+
+
+def _magnitude(text: str) -> float:
+    return float("".join(text.replace(",", "").split()))
+
+
+def _recognized_unit(text: str) -> bool:
+    try:
+        _REGISTRY.parse_units(_unit_parts(text)[0])
+    except (PintError, ValueError, TypeError):
+        return False
+    return True
 
 
 def _unit_parts(unit: str) -> tuple[str, str | None]:
@@ -50,7 +63,7 @@ def _unit_parts(unit: str) -> tuple[str, str | None]:
 def _from_text(value: StatedValue) -> StatedValue:
     if not (match := _SCALAR.fullmatch(value.value_text or "")):
         return value
-    magnitude = float(match[1].replace(",", ""))
+    magnitude = _magnitude(match[1])
     if not isfinite(magnitude):
         return value
     if value.value_min is None and value.value_max is None and value.unit is None:
@@ -122,6 +135,7 @@ def compare_basis(
         )
     missing = []
     unstated_mandatory = []
+    missing_spec_voltage = False
     for field, mandatory in fields.items():
         expected, offered = getattr(required, field), getattr(provided, field)
         label = _LABELS[field]
@@ -130,6 +144,8 @@ def compare_basis(
         if isinstance(offered, str):
             offered = " ".join(offered.casefold().split()) or None
         if expected is None:
+            if field == "voltage_v" and offered is not None:
+                missing_spec_voltage = True
             if mandatory and offered is None:
                 unstated_mandatory.append(label)
             continue
@@ -140,6 +156,11 @@ def compare_basis(
                 outcome="not_comparable",
                 reason=f"The {label} basis differs: spec {expected}, submittal {offered}.",
             )
+    if missing_spec_voltage:
+        return ValidationResult(
+            outcome="insufficient_data",
+            reason="Spec voltage basis not stated and no project defaults.",
+        )
     if missing:
         return ValidationResult(
             outcome="insufficient_data",

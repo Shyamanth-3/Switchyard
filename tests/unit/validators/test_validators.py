@@ -425,3 +425,86 @@ def test_crossing_range_is_supported_but_indeterminate():
     result = validate_numeric(req, offer, quantity_type="short_circuit_current")
     assert result.outcome == "insufficient_data"
     assert "crosses" in result.reason
+
+
+@pytest.mark.parametrize(
+    "quote",
+    [
+        "Short-circuit current rating: 100000 rms symmetrical amperes",
+        "short-circuit current rating of 100000 rms amperes symmetrical at 480 volts",
+        "100,000 rms symmetrical amperes",
+        "100 000 rms symmetrical amperes",
+        "100kA rms symmetrical",
+        "100 kA rms symmetrical",
+        "100 kAIC rms symmetrical",
+        "100,000 A rms symmetrical",
+        "100 kA nominal rms symmetrical",
+        "100 nominal rms symmetrical kA",
+    ],
+)
+def test_real_rating_quote_formats(quote):
+    basis = {"voltage_v": 480}
+    req = requirement(scalar(100, **basis), evidence=EVIDENCE.model_copy(update={"quote": quote}))
+    offered = scalar(100).model_copy(update={"value_text": "100 kA symmetrical rms at 480 volts"})
+    result = validate_numeric(req, offered, quantity_type="short_circuit_current")
+    assert result.outcome == "pass", result.reason
+
+
+@pytest.mark.parametrize(
+    "quote",
+    [
+        "100 V; short-circuit current rating of 65000 rms symmetrical amperes",
+        "100 V nominal rms A",
+        "100 kA / s",
+        "100 nominal stated rms symmetrical kA",
+    ],
+)
+def test_qualifiers_cannot_borrow_a_nearby_number_or_unit(quote):
+    evidence = EVIDENCE.model_copy(update={"quote": quote})
+    result = validate_numeric(
+        requirement(scalar(100)),
+        scalar(100),
+        quantity_type="short_circuit_current",
+        provided_evidence=evidence,
+    )
+    assert result.outcome == "insufficient_data"
+    assert "extracted value does not match quoted text" in result.reason
+
+
+@pytest.mark.parametrize(
+    ("offer", "dimension"),
+    [
+        ("100 kA peak symmetrical at 480 volts", "measurement conditions"),
+        ("100 kA rms asymmetrical at 480 volts", "measurement conditions"),
+        ("100 kA rms symmetrical at 600 volts", "voltage"),
+    ],
+)
+def test_verified_quotes_supply_the_measurement_basis(offer, dimension):
+    spec = EVIDENCE.model_copy(update={"quote": "100000 rms amperes symmetrical at 480 volts"})
+    evidence = EVIDENCE.model_copy(update={"quote": offer})
+    result = validate_numeric(
+        requirement(scalar(100), evidence=spec),
+        scalar(100),
+        quantity_type="short_circuit_current",
+        provided_evidence=evidence,
+    )
+    assert result.outcome == "not_comparable"
+    assert dimension in result.reason
+
+
+def test_voltage_stated_only_in_submittal_needs_project_basis():
+    offer = EVIDENCE.model_copy(update={"quote": "100 kA at 480 volts"})
+    req = requirement(scalar(100))
+    result = validate_numeric(
+        req, scalar(100), quantity_type="short_circuit_current", provided_evidence=offer
+    )
+    assert result.outcome == "insufficient_data"
+    assert "spec voltage basis not stated and no project defaults" in result.reason.lower()
+    with_defaults = validate_numeric(
+        req,
+        scalar(100),
+        quantity_type="short_circuit_current",
+        provided_evidence=offer,
+        project_defaults=MeasurementBasis(voltage_v=480),
+    )
+    assert with_defaults.outcome == "pass"

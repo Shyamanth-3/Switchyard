@@ -13,8 +13,11 @@ from procurement_core.schemas.requirements import (
 )
 from procurement_core.validators.base import ValidationResult
 from procurement_core.validators.units import (
+    _NUMBER,
     _basis_with_unit,
     _from_text,
+    _magnitude,
+    _recognized_unit,
     _unit_parts,
     _unstated_basis,
     compare_basis,
@@ -26,7 +29,54 @@ _TOLERANCE = re.compile(
     r"|(?<![\d.])(\d+(?:\.\d+)?)\s*%\s+tolerance\b",
     re.IGNORECASE,
 )
-_NUMBER = r"[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][+-]?\d+)?|[+-]?\.\d+"
+_MEASUREMENT_GROUPS = ({"rms", "peak"}, {"symmetrical", "asymmetrical"})
+_MEASUREMENT = re.compile(r"\b(?:rms|peak|symmetrical|asymmetrical)\b", re.IGNORECASE)
+_VOLTAGE = re.compile(
+    rf"\bat\s+({_NUMBER})\s*(kilovolts?|volts?|kV|V)(?=\b|AC\b|DC\b)", re.IGNORECASE
+)
+_WORD = re.compile(r"\s*([^\W\d_]+|[%°]+)")
+_UNIT_CONTINUATION = re.compile(r"\s*[/·*^]")
+
+
+def _quote_unit(tail: str, target: str) -> str | None:
+    """Read up to three qualifier words before the first unit."""
+    literal = re.compile(rf"\s*({re.escape(target)})(?!\w)")
+    for _ in range(4):
+        if match := literal.match(tail):
+            return None if _UNIT_CONTINUATION.match(tail, match.end()) else match[1]
+        match = _WORD.match(tail)
+        if match is None or match[1].casefold() in {"at", "and", "or", "to", "for"}:
+            return None
+        if not _MEASUREMENT.fullmatch(match[1]) and _recognized_unit(match[1]):
+            return None if _UNIT_CONTINUATION.match(tail, match.end()) else match[1]
+        tail = tail[match.end() :]
+    return None
+
+
+def _quote_basis(basis: MeasurementBasis, evidence: Evidence | None) -> MeasurementBasis | None:
+    if evidence is None or not evidence.verified:
+        return basis
+    conditions = {word.lower() for word in _MEASUREMENT.findall(evidence.quote)}
+    if conditions:
+        stated = (basis.other or "").casefold().split()
+        conditions.update(word for word in stated if _MEASUREMENT.fullmatch(word))
+        if any(len(conditions & group) > 1 for group in _MEASUREMENT_GROUPS):
+            return None
+        remainder = [word for word in stated if word not in conditions]
+        basis = basis.model_copy(update={"other": " ".join([*remainder, *sorted(conditions)])})
+
+    voltages = {
+        _magnitude(number) * (1000 if unit.lower().startswith("k") else 1)
+        for number, unit in _VOLTAGE.findall(evidence.quote)
+    }
+    if voltages:
+        if len(voltages) != 1 or (basis.voltage_v is not None and basis.voltage_v not in voltages):
+            return None
+        voltage = voltages.pop()
+        if not isfinite(voltage) or voltage <= 0:
+            return None
+        basis = basis.model_copy(update={"voltage_v": voltage})
+    return basis
 
 
 def _quote_matches(value: StatedValue, evidence: Evidence | None) -> bool:
@@ -35,18 +85,21 @@ def _quote_matches(value: StatedValue, evidence: Evidence | None) -> bool:
         return False
     unit = rf"(?:{re.escape(value.unit)}|[^\W\d_]+|%)"
     quantity = re.compile(
-        rf"(?<![\w.,])(?P<first>{_NUMBER})(?![\d.,])"
+        rf"(?<![\w.,/])(?P<first>{_NUMBER})(?!\d|[.,]\d)"
         rf"(?:\s*(?P<first_unit>{unit})?\s*(?:[-–—]|\bto\b)\s*"
-        rf"(?P<last>{_NUMBER})(?![\d.,]))?\s*(?P<unit>{unit})(?!\w)"
+        rf"(?P<last>{_NUMBER})(?!\d|[.,]\d))?"
     )
     observed = {}
     target, _ = _unit_parts(value.unit)
     for match in quantity.finditer(evidence.quote):
+        trailing_unit = _quote_unit(evidence.quote[match.end() :], value.unit)
+        if trailing_unit is None:
+            continue
         numbers = [match["first"], match["last"] or match["first"]]
-        units = [match["first_unit"] or match["unit"], match["unit"]]
+        units = [match["first_unit"] or trailing_unit, trailing_unit]
         bounds = []
         for number, source in zip(numbers, units, strict=True):
-            magnitude = float(number.replace(",", ""))
+            magnitude = _magnitude(number)
             if not isfinite(magnitude):
                 return False
             converted = to_unit(StatedValue(unit=source, value_min=magnitude), target)
@@ -121,6 +174,10 @@ def validate_numeric(
     required_basis, provided_basis = _basis_with_unit(expected), _basis_with_unit(provided)
     if required_basis is None or provided_basis is None:
         return result("insufficient_data", "The unit and extracted AC/DC basis conflict.")
+    required_basis = _quote_basis(required_basis, requirement.evidence)
+    provided_basis = _quote_basis(provided_basis, provided_evidence)
+    if required_basis is None or provided_basis is None:
+        return result("insufficient_data", "The quoted measurement or voltage basis conflicts.")
     if project_defaults is not None:
         required_basis = required_basis.model_copy(
             update={
