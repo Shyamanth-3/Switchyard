@@ -52,6 +52,7 @@ class TextBlock(StrictModel):
     bbox: BBox | None = None
     section_path: str | None = None
     label: str | None = Field(default=None, description="heading, paragraph, footnote...")
+    footnote_markers: list[str] = Field(default_factory=list)
 
 
 class TableCell(StrictModel):
@@ -62,6 +63,7 @@ class TableCell(StrictModel):
     text: str
     is_header: bool = False
     bbox: BBox | None = None
+    footnote_markers: list[str] = Field(default_factory=list)
 
 
 class ParsedTable(StrictModel):

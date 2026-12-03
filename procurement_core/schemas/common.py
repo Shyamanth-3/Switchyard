@@ -56,6 +56,7 @@ class TableRef(StrictModel):
     row: int | None = Field(default=None, ge=0)
     col: int | None = Field(default=None, ge=0)
     sheet: str | None = None
+    column_headers: list[str] = Field(default_factory=list)
 
 
 class ParagraphRef(StrictModel):
@@ -161,6 +162,7 @@ class ErrorCode(str, Enum):  # noqa: UP042 - matches ARCHITECTURE.md section 7
     RESOURCE_NOT_FOUND = "RESOURCE_NOT_FOUND"
     LLM_UNAVAILABLE = "LLM_UNAVAILABLE"
     TIMEOUT = "TIMEOUT"
+    TABLE_EXTRACTION_CONFLICT = "TABLE_EXTRACTION_CONFLICT"
 
 
 RETRYABLE_CODES = frozenset({ErrorCode.LLM_UNAVAILABLE, ErrorCode.TIMEOUT})
@@ -174,6 +176,7 @@ class Warning(StrictModel):  # noqa: A001 - name fixed by ARCHITECTURE.md
     document_id: str | None = None
     page: PageNumber | None = None
     affected_requirement_ids: list[str] = Field(default_factory=list)
+    details: dict[str, str] = Field(default_factory=dict)
 
 
 class ErrorDetail(StrictModel):

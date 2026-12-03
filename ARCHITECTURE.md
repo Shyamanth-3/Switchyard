@@ -260,7 +260,7 @@ class Evidence(BaseModel):
     paragraph_ref: ParagraphRef | None  # section number + paragraph index
     bbox: BBox | None
     section_path: str | None
-    table_ref: TableRef | None  # table id + row/col for tabular values
+    table_ref: TableRef | None  # table id + row/col + column_headers for tabular values
     quote: str
     verified: bool  # quote found in normalized parsed text
 
@@ -292,6 +292,13 @@ class ComplianceFinding(BaseModel):
 - A delivery risk needs evidence or a labeled assumption. Outputs must show `user_assumption` as "User assumption".
 - In `pages_searched`, a missing page number means the whole page-less document was searched.
 
+### Table conflicts and footnotes
+- When two extractors read different values from one table cell, add a `TABLE_EXTRACTION_CONFLICT` warning. It is a warning, never a failure.
+- Its `details` (all strings) hold `document_id`, `page`, `table_ref`, `value_a`, `value_b`, `source_a` and `source_b`.
+- `footnote_markers` on `TableCell` and `TextBlock` lists the footnote marks attached to the text.
+- `column_headers` on `TableRef` lists the headers above the cited cell.
+- These fields are optional and empty by default.
+
 ### Envelopes (every tool, every endpoint)
 ```python
 class ErrorCode(str, Enum):
@@ -303,6 +310,7 @@ class ErrorCode(str, Enum):
     RESOURCE_NOT_FOUND = "RESOURCE_NOT_FOUND"
     LLM_UNAVAILABLE = "LLM_UNAVAILABLE"  # retryable
     TIMEOUT = "TIMEOUT"  # retryable
+    TABLE_EXTRACTION_CONFLICT = "TABLE_EXTRACTION_CONFLICT"  # warning only
 
 
 class Success(BaseModel, Generic[T]):

@@ -907,7 +907,8 @@
                 "table_id": "Bid",
                 "row": 2,
                 "col": 0,
-                "sheet": "Bid"
+                "sheet": "Bid",
+                "column_headers": []
               },
               "quote": "Base price: USD 95000",
               "verified": true
@@ -933,7 +934,8 @@
                   "table_id": "Bid",
                   "row": 3,
                   "col": 0,
-                  "sheet": "Bid"
+                  "sheet": "Bid",
+                  "column_headers": []
                 },
                 "quote": "Switchgear assembly: included",
                 "verified": true
@@ -955,7 +957,8 @@
                   "table_id": "Bid",
                   "row": 4,
                   "col": 0,
-                  "sheet": "Bid"
+                  "sheet": "Bid",
+                  "column_headers": []
                 },
                 "quote": "Design-test documentation: included",
                 "verified": true
@@ -977,7 +980,8 @@
                   "table_id": "Bid",
                   "row": 5,
                   "col": 0,
-                  "sheet": "Bid"
+                  "sheet": "Bid",
+                  "column_headers": []
                 },
                 "quote": "Remote racking mechanism: included",
                 "verified": true
@@ -1077,7 +1081,8 @@
               "table_id": "Bid",
               "row": 3,
               "col": 0,
-              "sheet": "Bid"
+              "sheet": "Bid",
+              "column_headers": []
             },
             "quote": "Switchgear assembly: included",
             "verified": true
@@ -1102,7 +1107,8 @@
               "table_id": "Bid",
               "row": 4,
               "col": 0,
-              "sheet": "Bid"
+              "sheet": "Bid",
+              "column_headers": []
             },
             "quote": "Design-test documentation: included",
             "verified": true
@@ -1127,7 +1133,8 @@
               "table_id": "Bid",
               "row": 5,
               "col": 0,
-              "sheet": "Bid"
+              "sheet": "Bid",
+              "column_headers": []
             },
             "quote": "Remote racking mechanism: included",
             "verified": true
@@ -1431,7 +1438,8 @@
               "col_span": 1,
               "text": "Vendor B Electric - SYNTHETIC BID - Project Alpha",
               "is_header": false,
-              "bbox": null
+              "bbox": null,
+              "footnote_markers": []
             },
             {
               "row": 1,
@@ -1440,7 +1448,8 @@
               "col_span": 1,
               "text": "Fictional vendor; all prices are synthetic test values, not market estimates.",
               "is_header": false,
-              "bbox": null
+              "bbox": null,
+              "footnote_markers": []
             },
             {
               "row": 2,
@@ -1449,7 +1458,8 @@
               "col_span": 1,
               "text": "Base price: USD 95000",
               "is_header": false,
-              "bbox": null
+              "bbox": null,
+              "footnote_markers": []
             },
             {
               "row": 3,
@@ -1458,7 +1468,8 @@
               "col_span": 1,
               "text": "Switchgear assembly: included",
               "is_header": false,
-              "bbox": null
+              "bbox": null,
+              "footnote_markers": []
             },
             {
               "row": 4,
@@ -1467,7 +1478,8 @@
               "col_span": 1,
               "text": "Design-test documentation: included",
               "is_header": false,
-              "bbox": null
+              "bbox": null,
+              "footnote_markers": []
             },
             {
               "row": 5,
@@ -1476,7 +1488,8 @@
               "col_span": 1,
               "text": "Remote racking mechanism: included",
               "is_header": false,
-              "bbox": null
+              "bbox": null,
+              "footnote_markers": []
             }
           ],
           "bbox": null,

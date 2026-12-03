@@ -10,8 +10,8 @@ from procurement_core.schemas.bids import (
     LeveledTotal,
     Money,
 )
-from procurement_core.schemas.common import ActionItem, BBox, Evidence
-from procurement_core.schemas.documents import DocumentRecord, IngestItem
+from procurement_core.schemas.common import ActionItem, BBox, Evidence, TableRef, Warning
+from procurement_core.schemas.documents import DocumentRecord, IngestItem, TableCell, TextBlock
 from procurement_core.schemas.findings import ComplianceFinding, ComplianceReport, ReviewDecision
 from procurement_core.schemas.requirements import Requirement, RequirementSet, StatedValue
 from procurement_core.schemas.risk import ArrivalForecast, Assumption, RiskItem
@@ -54,6 +54,19 @@ def requirement(**changes):
         **REVIEW,
     }
     return Requirement.model_validate(data | changes)
+
+
+@pytest.mark.parametrize(
+    ("model", "old_json", "field", "empty"),
+    [
+        (TableCell, '{"row": 0, "col": 0, "text": "65 kA"}', "footnote_markers", []),
+        (TextBlock, '{"block_id": "b", "text": "65 kA"}', "footnote_markers", []),
+        (TableRef, '{"table_id": "t"}', "column_headers", []),
+        (Warning, '{"code": "PAGE_UNREADABLE", "message": "m"}', "details", {}),
+    ],
+)
+def test_old_json_gets_empty_new_fields(model, old_json, field, empty):
+    assert getattr(model.model_validate_json(old_json), field) == empty
 
 
 def test_finding_round_trips():

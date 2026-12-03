@@ -49,12 +49,16 @@ Paths are under `procurement_core/` unless they start with another top-level fol
 - One lane, one worktree, one branch: `lane/<name>`.
 - The other agent reviews each diff before the user merges it.
 - Merge at least twice a day. Other lanes then rebase. `main` must always run.
-- Commit or push only when the user asks.
+- Each lane commits its finished work to its own branch with a clear message. Never push to main;
+  merging is done on main after review.
+- Push only when the user asks.
 
 ## Contracts
 
 - Interfaces return `Success[T] | Failure`. MCP sets `isError` only for `Failure`.
 - Evidence needs a page, table_ref or paragraph_ref. Verify the quote at every locator given.
+- When two extractors disagree on a table value, add a `TABLE_EXTRACTION_CONFLICT` warning with both
+  values and sources in `details` (keys in ARCHITECTURE.md section 7). It is never a `Failure`.
 - Actions reference finding IDs (or `result_refs`); they never carry evidence.
 - Outputs must show a `user_assumption` as "User assumption".
 - LLMs never decide commercial requirements, but may extract exclusions with verified quotes.

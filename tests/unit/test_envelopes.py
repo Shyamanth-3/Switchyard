@@ -40,6 +40,28 @@ def test_success_carries_warnings():
     assert Success[int].model_validate_json(result.model_dump_json()) == result
 
 
+def test_table_conflict_warning():
+    details = {
+        "document_id": "sub",
+        "page": "4",
+        "table_ref": "t1 row 2 col 3",
+        "value_a": "65 kA",
+        "value_b": "85 kA",
+        "source_a": "docling",
+        "source_b": "pymupdf",
+    }
+    warning = Warning(
+        code="TABLE_EXTRACTION_CONFLICT",
+        message="extractors disagree",
+        document_id="sub",
+        page=4,
+        details=details,
+    )
+    result = Success[int](data=1, warnings=[warning])
+    assert Success[int].model_validate_json(result.model_dump_json()) == result
+    assert warning.details == details
+
+
 @pytest.mark.parametrize("code", list(ErrorCode))
 def test_retryable_follows_code(code):
     error = ErrorDetail(code=code, message="m", trace_id="t")
