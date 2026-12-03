@@ -1,0 +1,125 @@
+{
+  "case_id": "11-split-table",
+  "project_id": "project-alpha",
+  "spec_document_id": "alpha-spec",
+  "submittal_document_ids": [
+    "submittal-a",
+    "design-tests"
+  ],
+  "bid_document_ids": [
+    "bid-a-pdf",
+    "bid-b-xlsx"
+  ],
+  "scored_requirement_ids": [
+    "2.2.1-c",
+    "2.2.1-g",
+    "2.2.3-a",
+    "2.2.6-a",
+    "2.2.7-c",
+    "2.2.1-f",
+    "2.2.3-d",
+    "1.4-sd06-design"
+  ],
+  "files": {
+    "alpha-spec": "data/demo_project/project_alpha_spec.pdf",
+    "submittal-a": "evals/dev/11-split-table/submittal.pdf",
+    "design-tests": "evals/dev/11-split-table/design_tests.pdf",
+    "bid-a-pdf": "evals/dev/11-split-table/bid_a.pdf",
+    "bid-b-xlsx": "evals/dev/11-split-table/bid_b.xlsx"
+  },
+  "documents": [
+    {
+      "document_id": "alpha-spec",
+      "project_id": "project-alpha",
+      "vendor_id": null,
+      "document_type": "spec",
+      "sha256": "6d2fba57ceebc4fc1f37ab99e1f89fb7171d3caac64d2e665162f5f28c8acd4b",
+      "filename": "project_alpha_spec.pdf",
+      "version": 1,
+      "revision_label": null,
+      "supersedes_document_id": null,
+      "page_count": 18,
+      "parser_version": "eval-reference-pymupdf-v1",
+      "ingested_at": "2026-12-03T00:00:00Z"
+    },
+    {
+      "document_id": "submittal-a",
+      "project_id": "project-alpha",
+      "vendor_id": "vendor-a",
+      "document_type": "submittal",
+      "sha256": "dd56e4de9468b9077ca86d7337fc6deeb9c2e8d169bdf52bd5ccbf569fc7fdfe",
+      "filename": "submittal.pdf",
+      "version": 1,
+      "revision_label": null,
+      "supersedes_document_id": null,
+      "page_count": 2,
+      "parser_version": "eval-reference-pymupdf-v1",
+      "ingested_at": "2026-12-03T00:00:00Z"
+    },
+    {
+      "document_id": "design-tests",
+      "project_id": "project-alpha",
+      "vendor_id": "vendor-a",
+      "document_type": "submittal",
+      "sha256": "9a4452f7cebd2f79efcc6bd978395f727f176133efdd9cb31cbfa6d9e9ec2dc6",
+      "filename": "design_tests.pdf",
+      "version": 1,
+      "revision_label": null,
+      "supersedes_document_id": null,
+      "page_count": 1,
+      "parser_version": "eval-reference-pymupdf-v1",
+      "ingested_at": "2026-12-03T00:00:00Z"
+    },
+    {
+      "document_id": "bid-a-pdf",
+      "project_id": "project-alpha",
+      "vendor_id": "vendor-a",
+      "document_type": "bid",
+      "sha256": "0b651432ffb9af90d34672c1e7bf876e0fc35f2b5677dfbf6ea560b096be5fd4",
+      "filename": "bid_a.pdf",
+      "version": 1,
+      "revision_label": null,
+      "supersedes_document_id": null,
+      "page_count": 1,
+      "parser_version": "eval-reference-pymupdf-v1",
+      "ingested_at": "2026-12-03T00:00:00Z"
+    },
+    {
+      "document_id": "bid-b-xlsx",
+      "project_id": "project-alpha",
+      "vendor_id": "vendor-b",
+      "document_type": "bid",
+      "sha256": "0908390f069dc2dbaf31ea4eff5308f4fd2884297082e1a9249eb9ef8dc38488",
+      "filename": "bid_b.xlsx",
+      "version": 1,
+      "revision_label": null,
+      "supersedes_document_id": null,
+      "page_count": 0,
+      "parser_version": "eval-reference-openpyxl-v1",
+      "ingested_at": "2026-12-03T00:00:00Z"
+    }
+  ],
+  "scope": [
+    {
+      "scope_item_id": "switchgear",
+      "description": "Switchgear assembly",
+      "requirement_ids": [
+        "2.2.1-c"
+      ]
+    },
+    {
+      "scope_item_id": "remote-racking",
+      "description": "Remote racking mechanism",
+      "requirement_ids": [
+        "2.2.6-a"
+      ]
+    },
+    {
+      "scope_item_id": "design-tests",
+      "description": "Design-test documentation",
+      "requirement_ids": [
+        "1.4-sd06-design"
+      ]
+    }
+  ]
+}

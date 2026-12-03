@@ -1,0 +1,23 @@
+{
+  "base_price_usd": {"a": "100000", "b": "95000"},
+  "alternate_price_usd": "5000",
+  "cases": [
+    {"id": "01-baseline", "issue": "baseline"},
+    {"id": "02-wrong-rating", "issue": "wrong_rating", "sccr_ka": 65},
+    {"id": "03-voltage-basis", "issue": "voltage_basis", "rating_voltage_v": 600},
+    {"id": "04-duration-basis", "issue": "duration_basis", "duration_s": 1.0},
+    {"id": "05-missing-feature", "issue": "missing_feature", "omit_remote_racking": true},
+    {"id": "06-footnote", "issue": "footnote_exclusion", "bid_scope": "excluded"},
+    {"id": "07-kaic", "issue": "unit_kaic", "breaker_unit": "kAIC", "breaker_ka": 65},
+    {"id": "08-amperes", "issue": "unit_amperes", "breaker_unit": "A", "breaker_ka": 65},
+    {"id": "09-range-fail", "issue": "range_below", "sccr_range_ka": [65, 85]},
+    {"id": "10-range-pass", "issue": "range_above", "sccr_range_ka": [100, 120]},
+    {"id": "11-split-table", "issue": "split_table", "split_table": true},
+    {"id": "12-omitted-scope", "issue": "omitted_scope", "bid_scope": "not_mentioned"},
+    {"id": "13-alternate", "issue": "separate_alternate", "bid_scope": "priced_separately"},
+    {"id": "14-missing-document", "issue": "missing_document", "omit_design_tests": true},
+    {"id": "15-basis-unstated", "issue": "unstated_basis", "rating_voltage_v": null},
+    {"id": "16-compound", "issue": "compound", "sccr_ka": 65, "omit_design_tests": true,
+     "bid_scope": "excluded", "split_table": true}
+  ]
+}

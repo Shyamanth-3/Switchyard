@@ -1,0 +1,773 @@
+{
+  "source_sha256": "07e60178ac34d022e118f823cf0ffc08b7af35f4c8b2ae6a0405e8153db2333b",
+  "needs_review": [
+    "SYNTHETIC addition, explicitly user-approved: 100 kA short-time withstand for 0.5 seconds at 480 V AC, 60 Hz; not a UFGS quotation.",
+    "AE approval suffix is a demo convention; no real government approving office is implied.",
+    "Available fault current is set to 100 kA for this fictional project; no real short-circuit study exists.",
+    "Main breaker frame/trip 3200 A; distribution frame/trip 800 A; no one-line drawing exists.",
+    "Uninsulated phase bus, 100% neutral, residual main ground-fault sensing, 120 VAC breaker controls and indicating lights.",
+    "Single lineup: no tie, utility metering compartment, auxiliary transformer, seismic qualification, heaters or exterior electrode construction.",
+    "Retain ISO 9001, 24/7 support, NETA-accredited testing, SCADA drawings, digital-meter THD/logging/waveform features and cybersecurity documentation.",
+    "Omit spare parts, future expansion, IR windows, thermal monitoring, additional design tests, submetering and mimic bus.",
+    "Treat design-test documentation as due with the demo submittal package. Closeout documents are not scored missing at this stage.",
+    "Full specification contains cross-references to sections and drawings not supplied with this demo; only the explicitly enumerated requirements are scored.",
+    "For non-G/S submittals retain Contractor Quality Control approval; delete the contradictory source sentence saying they are for information only."
+  ],
+  "bracket_choices": [
+    {
+      "source": "[ and Section 25 05 11 \nCYBERSECURITY FOR FACILITY-RELATED CONTROL SYSTEMS]",
+      "selected": " and Section 25 05 11 \nCYBERSECURITY FOR FACILITY-RELATED CONTROL SYSTEMS"
+    },
+    {
+      "source": "[; G, [_____]]",
+      "selected": "; G, AE"
+    },
+    {
+      "source": "[; G, [_____]]",
+      "selected": "; G, AE"
+    },
+    {
+      "source": "[; G, [_____]]",
+      "selected": "; G, AE"
+    },
+    {
+      "source": "[; G, [_____]]",
+      "selected": "; G, AE"
+    },
+    {
+      "source": "[; G, [_____]]",
+      "selected": "; G, AE"
+    },
+    {
+      "source": "[; G, [_____]]",
+      "selected": "; G, AE"
+    },
+    {
+      "source": "[; G, [_____]]",
+      "selected": "; G, AE"
+    },
+    {
+      "source": "[; G, [_____]]",
+      "selected": "; G, AE"
+    },
+    {
+      "source": "[\nRequest for Settings[; G, [_____]]\n]",
+      "selected": ""
+    },
+    {
+      "source": "[\nRequired Settings[; G, [_____]]\n]",
+      "selected": "\nRequired Settings; G, AE\n"
+    },
+    {
+      "source": "[\nService Entrance Available Fault Current Label[; G, [_____]]\n]",
+      "selected": "\nService Entrance Available Fault Current Label; G, AE\n"
+    },
+    {
+      "source": "[ a.  Switchgear must be the product of a single manufacturer. The \nmanufacturer of the assembly must be the manufacturer of the major \ncomponents within the assembly.\n]",
+      "selected": " a.  Switchgear must be the product of a single manufacturer. The \nmanufacturer of the assembly must be the manufacturer of the major \ncomponents within the assembly.\n"
+    },
+    {
+      "source": "[b.  For the equipment specified herein, the manufacturer must be ISO 9001 \ncertified.\n]",
+      "selected": "b.  For the equipment specified herein, the manufacturer must be ISO 9001 \ncertified.\n"
+    },
+    {
+      "source": "[c.  The manufacturer or their representative must have service, repair, \nand technical support services available 24 hours, 7 days a week.\n]",
+      "selected": "c.  The manufacturer or their representative must have service, repair, \nand technical support services available 24 hours, 7 days a week.\n"
+    },
+    {
+      "source": "[d.  Switchgear  must be provided by a manufacturer who offers integrated \nsupply of switchgear enclosures, buses, circuit breakers, and \nassociated control hardware.  All major components of the switchgear, \nincluding but not limited to enclosures, buses, buckets, circuit \nbreakers, and any other major components must be made and offered by \nthe same manufacturer and must be branded, marketed and manufactured \nby the same manufacturer as part of an integrated product line \navailable as a catalog product offered through distributor networks \nwith readily available spare parts.\n]",
+      "selected": ""
+    },
+    {
+      "source": "[e.  The manufacturer of this equipment must have produced similar \nelectrical equipment for a minimum period of 5 years. When requested \nby the Engineer, provide an acceptable list of installations with \nsimilar equipment demonstrating compliance with this requirement.\n]",
+      "selected": "e.  The manufacturer of this equipment must have produced similar \nelectrical equipment for a minimum period of 5 years. When requested \nby the Engineer, provide an acceptable list of installations with \nsimilar equipment demonstrating compliance with this requirement.\n"
+    },
+    {
+      "source": "[ a.  Testing personnel must be familiar with NETA ATS and manufacturer's \ntesting recommendations.\n]",
+      "selected": ""
+    },
+    {
+      "source": "[b.  Testing personnel must be experienced in manufacturer's acceptance \n\ntesting recommendations[ and NETA ATS requirements].\n]",
+      "selected": ""
+    },
+    {
+      "source": "[c.  Testing must be performed by a NETA-accredited testing service.  \nTesting service must provide a NETA-certified technician to perform \nthe testing to NETA ATS[ and manufacturer's acceptance testing \nrecommendations].\n]",
+      "selected": "\nc. Testing must be performed by a NETA-accredited testing service. Testing service must provide a NETA-certified technician to perform testing to NETA ATS and manufacturer recommendations.\n"
+    },
+    {
+      "source": "[, fuses]",
+      "selected": ""
+    },
+    {
+      "source": "[, current transformers, \nand meters]",
+      "selected": ", current transformers, \nand meters"
+    },
+    {
+      "source": "[, including fuse information \n(manufacturer's name, catalog number, and ratings)]",
+      "selected": ""
+    },
+    {
+      "source": "[  For Navy installations, provide electronic format curves \nusing SKM's Power Tools for Windows device library electronic format \nor EasyPower device library format depending on installation modeling \nsoftware requirements.]",
+      "selected": ""
+    },
+    {
+      "source": "[ h.  Relaying and SCADA equipment diagrams.\n]",
+      "selected": " h.  Relaying and SCADA equipment diagrams.\n"
+    },
+    {
+      "source": "[ i.  Provisions for future expansion by adding switchgear sections.\n\n]",
+      "selected": ""
+    },
+    {
+      "source": "[ e.  Information on metering.\n]",
+      "selected": " e.  Information on metering.\n"
+    },
+    {
+      "source": "[1.6.3   Spare Parts\n\nProvide spare parts as specified below.  Provide spare parts that are of \nthe same material and workmanship, meet the same requirements, and are \ninterchangeable with the corresponding original parts furnished.\na.  Quantity 2 - Fuses of each type and size.\n[ b.  [_____]\n]]",
+      "selected": ""
+    },
+    {
+      "source": "[480Y/277]",
+      "selected": "480Y/277"
+    },
+    {
+      "source": "[208Y/120]",
+      "selected": ""
+    },
+    {
+      "source": "[_____]",
+      "selected": ""
+    },
+    {
+      "source": "[3]",
+      "selected": ""
+    },
+    {
+      "source": "[4]",
+      "selected": "4"
+    },
+    {
+      "source": "[three-phase, [3][4]-wire]",
+      "selected": " three-phase"
+    },
+    {
+      "source": "[as indicated]",
+      "selected": ""
+    },
+    {
+      "source": "[_____ amperes]",
+      "selected": "3200 amperes"
+    },
+    {
+      "source": "[as \nindicated]",
+      "selected": ""
+    },
+    {
+      "source": "[_____ rms symmetrical amperes]",
+      "selected": "100000 rms symmetrical amperes"
+    },
+    {
+      "source": "[as \nindicated]",
+      "selected": ""
+    },
+    {
+      "source": "[_____]",
+      "selected": "100000"
+    },
+    {
+      "source": "[ as shown on the drawings]",
+      "selected": ""
+    },
+    {
+      "source": "[_____]",
+      "selected": "100000"
+    },
+    {
+      "source": "[ for its intended use]",
+      "selected": ""
+    },
+    {
+      "source": "[ as service entrance \nequipment]",
+      "selected": " as service entrance \nequipment"
+    },
+    {
+      "source": "[rear]",
+      "selected": ""
+    },
+    {
+      "source": "[front and rear]",
+      "selected": "front and rear"
+    },
+    {
+      "source": "[ as indicated]",
+      "selected": ""
+    },
+    {
+      "source": "[ with full front to rear vertical insulating barriers \nbetween adjacent sections]",
+      "selected": " with full front to rear vertical insulating barriers \nbetween adjacent sections"
+    },
+    {
+      "source": "[ f.  Moisture resistant coating:  applied to all rough-cut edges of \nbarriers.\n]",
+      "selected": ""
+    },
+    {
+      "source": "[g.  Switchgear:  Arc-resistant[ Type 1[B][C]][ Type 2[B][C]], tested in \naccordance with IEEE C37.20.7.\n]",
+      "selected": "\ng. Switchgear: Arc-resistant Type 2B, tested in accordance with IEEE C37.20.7.\n"
+    },
+    {
+      "source": "[ outdoor]",
+      "selected": ""
+    },
+    {
+      "source": "[3R]",
+      "selected": ""
+    },
+    {
+      "source": "[1]",
+      "selected": "1"
+    },
+    {
+      "source": "[_____]",
+      "selected": ""
+    },
+    {
+      "source": "[as \nindicated]",
+      "selected": ""
+    },
+    {
+      "source": "[fabricated entirely of 12 gauge ASTM A240/A240M type 304 or \n304L stainless steel]",
+      "selected": ""
+    },
+    {
+      "source": "[ hinged]",
+      "selected": " hinged"
+    },
+    {
+      "source": "[, and sloping roof downward toward rear]",
+      "selected": ""
+    },
+    {
+      "source": "[ c.  Front[ and rear] doors:  provided with[ stainless steel] padlockable \n\nvault handles with a three point catch.\n]",
+      "selected": "\nc. Front and rear doors: provided with padlockable vault handles with a three point catch.\n"
+    },
+    {
+      "source": "[d.  Bases, frames and channels of enclosure:  corrosion resistant and \nfabricated of[ ASTM A240/A240M type 304 or 304L stainless steel][ or][ \ngalvanized steel].\n]",
+      "selected": ""
+    },
+    {
+      "source": "[ f.  Galvanized steel:  ASTM A123/A123M, ASTM A653/A653M G90 coating, and \nASTM A153/A153M, as applicable.  Galvanize after fabrication where \npracticable.\n]",
+      "selected": ""
+    },
+    {
+      "source": "[ h.  Paint coating system:  comply with[ IEEE C57.12.28 for galvanized \nsteel][ and][ IEEE C57.12.29 for stainless steel].\n]",
+      "selected": ""
+    },
+    {
+      "source": "[i.  Infrared viewing windows:  install to allow the use of an infrared \ncamera or thermal imager direct line of site to inspect electrical \nconnections without requiring the opening of panels and doors. These \nwindows are intended to allow thermographers the ability to inspect \nthe electrical equipment without directly exposing themselves to live \nelectrical components and energized devices.\n(1)  The infrared viewing window must be a UL recognized component.\n(2)  Switchgear must include solid infrared transmitting media \nviewports to be used with an infrared camera.  Provide viewing \nwindows to allowing viewing of all termination locations.\n(3)  Viewing window must maintaina the NEMA 250 environmental rating \nof the switchgear enclosure.\n(4)  Provide a metallic cover with the viewing window.  Cover and \nfastener must be permanently attached.\n]",
+      "selected": ""
+    },
+    {
+      "source": "[j.  Provide a continuous thermal monitoring sensors and system for cable \nand bus bolted connections.\n]",
+      "selected": ""
+    },
+    {
+      "source": "[\nProvide switchgear with a ventilation system that allows exhaust of \narc gases regardless of the origination location of the arc event.  \nThe ventilation system must be designed to exhaust arc events \noriginating in the circuit breaker cell, bus compartment, and rear \ncable compartment.\n]",
+      "selected": "\nProvide switchgear with a ventilation system that allows exhaust of \narc gases regardless of the origination location of the arc event.  \nThe ventilation system must be designed to exhaust arc events \noriginating in the circuit breaker cell, bus compartment, and rear \ncable compartment.\n"
+    },
+    {
+      "source": "[\nArc resistant switchgear must not have an arc plenum, and must require \n3 meters 10 feet minimum floor-to-ceiling height for arc exhaust, with \nno obstructions in the space above the switchgear.\n]",
+      "selected": ""
+    },
+    {
+      "source": "[\nProvide Arc resistant switchgear with an arc plenum included that has \nbeen tested according to IEEE C37.20.7 from the same manufacture as \nthe switchgear.  Provide external connections to an arc duct. \nCoordinate exterior location to ensure duct exhausts are free from \nobstructions.\n]",
+      "selected": "\nProvide Arc resistant switchgear with an arc plenum included that has \nbeen tested according to IEEE C37.20.7 from the same manufacture as \nthe switchgear.  Provide external connections to an arc duct. \nCoordinate exterior location to ensure duct exhausts are free from \nobstructions.\n"
+    },
+    {
+      "source": "[copper with silver-plated contact surfaces]",
+      "selected": "copper with silver-plated contact surfaces"
+    },
+    {
+      "source": "[ or ]",
+      "selected": ""
+    },
+    {
+      "source": "[aluminum \nwith tin-plated contact surfaces]",
+      "selected": ""
+    },
+    {
+      "source": "[uninsulated]",
+      "selected": "uninsulated"
+    },
+    {
+      "source": "[insulated with an epoxy finish \ncoating powder or insulating sleeve providing a minimum breakdown \nvoltage of 16,000 volts per ASTM D149]",
+      "selected": ""
+    },
+    {
+      "source": "[100]",
+      "selected": "100"
+    },
+    {
+      "source": "[_____]",
+      "selected": ""
+    },
+    {
+      "source": "[ as indicated]",
+      "selected": ""
+    },
+    {
+      "source": "[ main lugs only]",
+      "selected": ""
+    },
+    {
+      "source": "[ an individually \nmounted]",
+      "selected": ""
+    },
+    {
+      "source": "[ drawout]",
+      "selected": " drawout"
+    },
+    {
+      "source": "[ air power circuit breaker[ with current-limiting \nfuses]]",
+      "selected": " air power circuit breaker"
+    },
+    {
+      "source": "[ and a separate vertical section for the utility transformer meter \ncompartment]",
+      "selected": ""
+    },
+    {
+      "source": "[s]",
+      "selected": "s"
+    },
+    {
+      "source": "[ [individually \nmounted,][drawout,]]",
+      "selected": " drawout,"
+    },
+    {
+      "source": "[ air power circuit breakers[ with current-limiting \nfuses]]",
+      "selected": " air power circuit breakers"
+    },
+    {
+      "source": "[ and utility transformer compartments]",
+      "selected": ""
+    },
+    {
+      "source": "[2.2.2.6   Auxiliary Sections\nProvide auxiliary sections consisting of indicated[ instruments,][ \nmetering equipment,][ control equipment,][ transformer,][ and][ current \ntransformer compartments] as indicated.\n]",
+      "selected": ""
+    },
+    {
+      "source": "[2.2.2.7   Handles\nProvide handles for individually mounted devices of the same design and \nmethod of external operation.  Label handles prominently to indicate \ndevice ampere rating, color coded for device type.  Identify ON-OFF \nindication by handle position and by prominent marking.\n\n]",
+      "selected": ""
+    },
+    {
+      "source": "[2.2.2.8   Seismic\n\nEquipment must be Seismic Qualified and Certified by 3rd party testing to \nmeet ASCE 7/IBC.  Equipment capacity must be determined from tri-axial \nseismic shake table test results as defined in the International Code \nCouncil Evaluation Service (ICC ES) Acceptance Criteria for Seismic \nQualification Testing of Nonstructural Components (AC156).  Apply an \nequipment importance factor of 1.5 for seismic test.  See 26 05 48 SEISMIC \nPROTECTION FOR ELECTRICAL EQUIPMENT for additional requirements.\n[ Equipment must have Pre-approval (OSP) under California Office of \nStatewide Health Planning & Development (OSHPD) Special Seismic \nCertification program for California Healthcare Facilities.\n]]",
+      "selected": ""
+    },
+    {
+      "source": "[ main and]",
+      "selected": " main and"
+    },
+    {
+      "source": "[120 Vac]",
+      "selected": "120 Vac"
+    },
+    {
+      "source": "[ electrically]",
+      "selected": " electrically"
+    },
+    {
+      "source": "[ manually]",
+      "selected": ""
+    },
+    {
+      "source": "[unfused]",
+      "selected": "unfused"
+    },
+    {
+      "source": "[fused]",
+      "selected": ""
+    },
+    {
+      "source": "[ of [_____] rms amperes symmetrical]",
+      "selected": " of 100000 rms amperes symmetrical"
+    },
+    {
+      "source": "[ as \nindicated]",
+      "selected": ""
+    },
+    {
+      "source": "[_____]",
+      "selected": "480"
+    },
+    {
+      "source": "[ as indicated]",
+      "selected": " 3200 A main; 800 A distribution"
+    },
+    {
+      "source": "[[_____] amperes]",
+      "selected": ""
+    },
+    {
+      "source": "[ c.  Equip electrically operated breakers with motor-charged, stored-energy \nclosing mechanism to permit rapid and safe closing of the breaker \nagainst fault currents within the short time rating of the breaker, \nindependent of the operator's strength or effort in closing the handle.\n]",
+      "selected": " c.  Equip electrically operated breakers with motor-charged, stored-energy \nclosing mechanism to permit rapid and safe closing of the breaker \nagainst fault currents within the short time rating of the breaker, \nindependent of the operator's strength or effort in closing the handle.\n"
+    },
+    {
+      "source": "[Modbus RTU]",
+      "selected": ""
+    },
+    {
+      "source": "[Modbus TCP]",
+      "selected": "Modbus TCP"
+    },
+    {
+      "source": "[RS485]",
+      "selected": ""
+    },
+    {
+      "source": "[_____]",
+      "selected": ""
+    },
+    {
+      "source": "[\n(1)  Overcurrent protection with time overcurrent elements for phase, \nneutral, and ground.\n]",
+      "selected": "\n(1)  Overcurrent protection with time overcurrent elements for phase, \nneutral, and ground.\n"
+    },
+    {
+      "source": "[\n(2)  Under- and overvoltage elements for protection and control \nschemes.\n]",
+      "selected": "\n(2)  Under- and overvoltage elements for protection and control \nschemes.\n"
+    },
+    {
+      "source": "[\n(3)  Frequency protection with under and overfrequency elements for \ndetection of power system frequency disturbances.\n]",
+      "selected": "\n(3)  Frequency protection with under and overfrequency elements for \ndetection of power system frequency disturbances.\n"
+    },
+    {
+      "source": "[e.  Transformer Terminal Unit\n[\n(1)  Provide a transformer terminal unit which monitors the \ntransformer's running state in real time.  Monitoring must \ninclude voltage, current, power factor, load unbalance, and \ntemperature.  Monitoring must provide data necessary to conduct \npreventive maintenance and planning.\n][\n(2)  Provide with flexible input and output for connection and \ndisconnection of transformer.\n]]",
+      "selected": ""
+    },
+    {
+      "source": "[2.2.4   Drawout Breakers\nEquip drawout breakers with disconnecting contacts, wheels, and interlocks \nfor drawout application.  Provide main, auxiliary, and control \ndisconnecting contacts with silver-plated, multifinger, positive pressure, \nself-aligning type.  Provide drawout compartment shutters to protect \noperators from accidental contact with breaker stabs when the breaker is \nwithdrawn from its cubicle.  Provide each drawout breaker with \nfour-position operation with each position clearly identified by an \nindicator on the circuit breaker front panel as follows.\na.  Connected Position:  Primary and secondary contacts are fully \nengaged.  Breaker must be tripped before racking into or out of \nposition.[  Red Indicator][  Manufacture standard indicator].\nb.  Test Position:  Primary contacts are disconnected but secondary \ncontacts remain fully engaged.  This position allows complete test and \noperation of the breaker without energizing the primary circuit.[  \nYellow Indicator][  Manufacture standard indicator].\nc.  Disconnected Position:  Primary and secondary contacts are \ndisconnected.[  Blue Indicator][  Manufacture standard indicator].\n\nd.  Withdrawn (Removed) Position:  Places breaker completely out of \ncompartment, ready for removal.  Removal of the breaker actuates \nassembly that isolates the primary stabs.  No indicator is required \nwhen the breaker is fully withdrawn.\n]",
+      "selected": "2.2.4   Drawout Breakers\nEquip drawout breakers with disconnecting contacts, wheels, and interlocks \nfor drawout application.  Provide main, auxiliary, and control \ndisconnecting contacts with silver-plated, multifinger, positive pressure, \nself-aligning type.  Provide drawout compartment shutters to protect \noperators from accidental contact with breaker stabs when the breaker is \nwithdrawn from its cubicle.  Provide each drawout breaker with \nfour-position operation with each position clearly identified by an \nindicator on the circuit breaker front panel as follows.\na.  Connected Position:  Primary and secondary contacts are fully \nengaged.  Breaker must be tripped before racking into or out of \nposition.  Red Indicator.\nb.  Test Position:  Primary contacts are disconnected but secondary \ncontacts remain fully engaged.  This position allows complete test and \noperation of the breaker without energizing the primary circuit.  \nYellow Indicator.\nc.  Disconnected Position:  Primary and secondary contacts are \ndisconnected.  Blue Indicator.\n\nd.  Withdrawn (Removed) Position:  Places breaker completely out of \ncompartment, ready for removal.  Removal of the breaker actuates \nassembly that isolates the primary stabs.  No indicator is required \nwhen the breaker is fully withdrawn.\n"
+    },
+    {
+      "source": "[ a.  Arc Flash Limiting Feeder breakers\n(1)  Equip circuit breakers with Flash Limiting Feeder option for arc \nflash limiting.\n(2)  Circuit breakers must be suitable for 200kA short circuit rating \nwithout the use of current limiting fuses.\n(3)  Provide circuit breaker published testing data and IEEE 1584 \nequations to support the reduction of arc flash incident energy \nand flash protection boundary.\n]",
+      "selected": ""
+    },
+    {
+      "source": "[b.  Zone Selective Interlocking\n(1)  Preserve desired selective coordination between main(s), ties(s), \nand feeder(s) protective devices.\n(2)  Provide wired connections between relays or protective devices.\n]",
+      "selected": ""
+    },
+    {
+      "source": "[c.  Energy Reduction Maintenance Setting Switch.\n(1)  For each [Main][Tie][ or Feeder] circuit breaker, provide a \nmaintenance OFF-ON selector switch on the breaker compartment \ndoor to temporarily switch the circuit breaker to ERMS-mode \ntripping characteristics during maintenance activities.\n\n(2)  Provide trip unit with a separate trip curve for the arc \nenergy-reducing maintenance setting.\n(3)  Operate trip unit in fast instantaneous trip mode (25 to 30 ms), \nwhen ERMS trip curve is active.\n(4)  Provide a lock feature so that the ERMS may be locked in the ON \nposition.\n(5)  Provide a blue indicating light to indicate the ERMS is enabled.\n[\n(6)  Provide ERMS mode indication via remote communication network to \nplant control system.\n]]",
+      "selected": "\nc. Energy Reduction Maintenance Setting Switch.\nFor each main and distribution circuit breaker, provide a maintenance OFF-ON selector switch on the breaker compartment door to temporarily switch the circuit breaker to ERMS-mode tripping characteristics during maintenance activities. Provide a separate trip curve operating in fast instantaneous trip mode (25 to 30 ms), a lock feature in the ON position, and a blue indicating light when enabled.\n"
+    },
+    {
+      "source": "[d.  Arc Flash Detection System\n(1)  Provide an arc flash detection system to satisfy NFPA 70 Article \n240.87 requirements.\n(2)  Provide a system consisting of an arc flash detection relay, \npoint light sensors and current transformers per source bus.\n(3)  Place relay light sensors in the cable, bus and circuit breaker \ncompartments to provide comprehensive switchgear protection.  \nSwitchgear manufacturer must test and prove effective the \nlocations of point sensors.\n(4)  For the arc flash detection system, utilize techniques to prevent \nnuisance tripping from the light emitted when an air circuit \nbreaker interrupts a fault downstream from the switchgear during \nnormal operation.\n(5)  Install the arc flash detection system at the factory.\n(6)  Provide control power for the arc flash detection system from[ a \npower source internal to the switchgear][ an external power \nsource].\n]",
+      "selected": ""
+    },
+    {
+      "source": "[2.2.6   Remote Racking\n\nProvide a remote racking mechanism to allow an operator to rack a circuit \nbreaker in or out from at least 20 feet away from the front of the \n\nequipment.\n]",
+      "selected": "2.2.6   Remote Racking\n\nProvide a remote racking mechanism to allow an operator to rack a circuit \nbreaker in or out from at least 20 feet away from the front of the \n\nequipment.\n"
+    },
+    {
+      "source": "[ main and]",
+      "selected": " main and"
+    },
+    {
+      "source": "[ distribution]",
+      "selected": " distribution"
+    },
+    {
+      "source": "[ as indicated]",
+      "selected": ""
+    },
+    {
+      "source": "[ as indicated]",
+      "selected": ""
+    },
+    {
+      "source": "[ [_____] amperes]",
+      "selected": ""
+    },
+    {
+      "source": "[ the \nsame as the breaker frame rating]",
+      "selected": " the \nsame as the breaker frame rating"
+    },
+    {
+      "source": "[ as indicated]",
+      "selected": " 3200 A main; 800 A distribution"
+    },
+    {
+      "source": "[ [_____] amperes]",
+      "selected": ""
+    },
+    {
+      "source": "[ c.  Ground fault protection: [ as indicated][ zero sequence sensing][ \nresidual type sensing].\n]",
+      "selected": "\nc. Ground fault protection: residual type sensing on the main breaker.\n"
+    },
+    {
+      "source": "[d.  Electronic trip units:  provide additional features[ as indicated]:\n]",
+      "selected": "\nd. Electronic trip units: provide additional features:\n"
+    },
+    {
+      "source": "[\n(1)  [Indicated ]Breakers:  include long delay pick-up and time \nsettings, and indication of cause of circuit breaker trip.\n]",
+      "selected": "\n(1) Breakers: include long delay pick-up and time settings and indication of cause of circuit breaker trip.\n"
+    },
+    {
+      "source": "[\n(2)  Main breakers:  include[ short delay pick-up and time settings][ \nand][, instantaneous settings][ and][ ground fault settings][ as \nindicated].\n]",
+      "selected": "\n(2) Main breakers: include short delay pick-up and time settings, instantaneous settings, and ground fault settings.\n"
+    },
+    {
+      "source": "[\n(3)  Distribution breakers:  include[ short delay pick-up and time \nsettings][, instantaneous settings][, and ground fault settings][ \n\nas indicated].\n]",
+      "selected": "\n(3) Distribution breakers: include short delay pick-up and time settings and instantaneous settings.\n"
+    },
+    {
+      "source": "[\n(4)  [Main ]Breakers:  include a digital display for phase and ground \ncurrent.\n]",
+      "selected": ""
+    },
+    {
+      "source": "[\n(5)  [Main ]Breakers:  include a digital display for watts, vars, VA, \nkWh, kvarh, and kVAh.\n]",
+      "selected": ""
+    },
+    {
+      "source": "[\n(6)  [Main ]Breakers:  include a digital display for phase voltage, \nand percent THD voltage and current.\n]",
+      "selected": ""
+    },
+    {
+      "source": "[\n(7)  [Main ]Breakers:  include provisions for communication via a \nnetwork twisted pair cable for remote monitoring and control.  \nProvide the following communications protocol:[DNP3][Modbus][IEC \n61850].\n]",
+      "selected": "\n(7) Main and distribution breakers: include provisions for communication via a network twisted pair cable for remote monitoring and control. Provide Modbus TCP communications protocol.\n"
+    },
+    {
+      "source": "[\n(8)  For electronic trip units that are rated for or can be adjusted \nto [1,200][_____] amperes or higher, provide arc energy reduction \ncapability with an energy-reducing maintenance switch with local \nstatus indicator.\n]",
+      "selected": "\n(8) For electronic trip units rated for or adjustable to 1200 amperes or higher, provide arc energy reduction capability with an energy-reducing maintenance switch with local status indicator.\n"
+    },
+    {
+      "source": "[2.2.8   Metering\n[2.2.8.1   Digital Meters\n\nIEEE C37.90.1 for surge withstand.  Provide true rms, plus/minus one \npercent accuracy, programmable, microprocessor-based meter enclosed in a \nsealed case with the following features.\na.  Display capability:\n[\n(1)  Multi-Function Meter:  Display a selected phase to neutral \nvoltage, phase to phase voltage, percent phase to neutral voltage \nTHD, percent phase to phase voltage THD; a selected phase \ncurrent, neutral current, percent phase current THD, percent \nneutral current; selected total PF, kW, KVA, kVAR, FREQ, kVAh, \nkWh.  Detected alarm conditions include over/under current, \nover/under voltage, over/under KVA, over/under frequency, \nover/under selected PF/kVAR, voltage phase reversal, voltage \nimbalance, reverse power, over percent THD. Include a Form C KYZ \npulse output relay on the meter.\n][\n(2)  Power Meter:  Display Watts, VARs, and selected KVA/PF. Detected \nalarm conditions include over/under KVA, over/under PF, \n\nover/under VARs, over/under reverse power.\n][\n(3)  Volt Meter:  Provide capability to be selectable between display \nof the three phases of phase to neutral voltages and simultaneous \ndisplay of the three phases of the phase to phase voltages.  \nDetected alarm conditions include over/under voltage, over/under \nvoltage imbalance, over percent THD.\n][\n(4)  Ammeter:  Display phase A, B, and C currents.  Detected alarm \nconditions include over/under current, over percent THD.\n][\n(5)  Digital Watthour Meter:  Provide a single selectable display for \nwatts, total kilowatt hours (kWh) and watt demand (Wd).  Include \na Form C KYZ pulse output relay on the meter.\n] b.  Design meters to accept[ input from standard 5A secondary instrument \ntransformers][ and][ direct voltage monitoring range to [300][600] \nvolts, phase to phase].\nc.  Provide programming via a front panel display and a communication \ninterface accessible by a computer.\nd.  Provide password secured programming stored in non-volatile EEPROM \nmemory.\ne.  Provide digital communications in a Modbus [RTU] protocol via a \n[RS232C][RS485] serial port[ and an independently addressable \n[RS232C][RS485] serial port].\nf.  Provide meter that calculates and stores average max/min demand values \nwith time and date for all readings based on a user selectable sliding \nwindow averaging period.\ng.  Provide meter with programmable hi/low set limits with two Form C dry \ncontact relays when exceeding alarm conditions.\n[ h.  Provide meter with a display of Total Harmonic Distortion (THD) \nmeasurement to a minimum of the thirty-first order.\n][i.  Include historical trend logging capability with the ability to store \nup to 100,000 data points with intervals of 1 second to 180 minutes.  \nProvide a unit that can store and time stamp up to 1000 programmable \ntriggered conditions.\n][j.  Provide event waveform recording triggered by the rms of 2 cycles of \nvoltage or current exceeding programmable set points.  Store waveforms \nfor all 6 channels of voltage and current for a minimum of 10 cycles \nprior to the event and 50 cycles past the event.\n]][2.2.8.2   Electronic Watthour Meter\n\n[ Provide as specified in Section 26 27 14.00 20 ELECTRICITY METERING \n26 27 13.10 30 ELECTRIC METERS.\n][ANSI C12.1.  Provide a switchgear style electronic programmable watthour \nmeter, semi-flush mounted, as indicated.  Meter can be either programmed \nat the factory or programmed in the field.  Turn field programming device \nover to the Contracting Officer at completion of project.  Coordinate \nmeter to system requirements.\na.  Design:  Provide meter designed for use on a 3-phase, 4-wire, \n[208Y/120][480Y/277] volt system with 3 current transformers.  Include \nnecessary KYZ pulse initiation hardware for Energy Monitoring and \nControl System (EMCS).\nb.  Coordination:  Provide meter coordinated with ratios of current \ntransformers and transformer secondary voltage.\nc.  Class: 20.  Accuracy: plus or minus 1.0 percent. Finish: Class II.\nd.  Kilowatt-hour Register: five digit electronic programmable type.\ne.  Demand Register:\n(1)  Provide solid state.\n(2)  Display actual values and readings of the metered circuit.  No \nmultipliers must be required.\n(3)  Demand interval length: programmed for [15][30][60] minutes with \nrolling demand up to six subintervals per interval.\nf.  Meter fusing: Provide a fuse block mounted in the metering compartment \ncontaining one fuse per phase to protect the voltage input to the \nwatthour meter.  Size fuses as recommended by the meter manufacturer.\ng.  Provide meter with a communications port, RS485, with Modbus RTU \nserial or Ethernet, Modbus-TCP communications.\n\nIEEE C57.13.  Provide single ratio transformers, 60 hertz, [_____] to \n5-ampere ratio, [_____] rating factor, with a metering accuracy class of \n0.3 through [_____].\n[ Provide a fuse block mounted in the metering compartment containing one \nfuse per phase to protect the voltage input to voltage sensing meters.  \nSize fuses as recommended by the meter manufacturer.\n]]][2.2.8.3   Submetering\n\nASHRAE 90.1 - IP.  Provide submetering for [Interior lighting][, \n][Exterior lighting][, ][HVAC equipment][, ][Plug loads][, ][Electric \nvehicle supply equipment] [_____].\n]]",
+      "selected": "2.2.8   Metering\n2.2.8.1   Digital Meters\n\nIEEE C37.90.1 for surge withstand.  Provide true rms, plus/minus one \npercent accuracy, programmable, microprocessor-based meter enclosed in a \nsealed case with the following features.\na.  Display capability:\n\n(1)  Multi-Function Meter:  Display a selected phase to neutral \nvoltage, phase to phase voltage, percent phase to neutral voltage \nTHD, percent phase to phase voltage THD; a selected phase \ncurrent, neutral current, percent phase current THD, percent \nneutral current; selected total PF, kW, KVA, kVAR, FREQ, kVAh, \nkWh.  Detected alarm conditions include over/under current, \nover/under voltage, over/under KVA, over/under frequency, \nover/under selected PF/kVAR, voltage phase reversal, voltage \nimbalance, reverse power, over percent THD. Include a Form C KYZ \npulse output relay on the meter.\n b.  Design meters to accept input from standard 5A secondary instrument \ntransformers and direct voltage monitoring range to 600 \nvolts, phase to phase.\nc.  Provide programming via a front panel display and a communication \ninterface accessible by a computer.\nd.  Provide password secured programming stored in non-volatile EEPROM \nmemory.\ne. Provide digital communications in a Modbus TCP protocol via an Ethernet port.\nf.  Provide meter that calculates and stores average max/min demand values \nwith time and date for all readings based on a user selectable sliding \nwindow averaging period.\ng.  Provide meter with programmable hi/low set limits with two Form C dry \ncontact relays when exceeding alarm conditions.\n h.  Provide meter with a display of Total Harmonic Distortion (THD) \nmeasurement to a minimum of the thirty-first order.\ni.  Include historical trend logging capability with the ability to store \nup to 100,000 data points with intervals of 1 second to 180 minutes.  \nProvide a unit that can store and time stamp up to 1000 programmable \ntriggered conditions.\nj.  Provide event waveform recording triggered by the rms of 2 cycles of \nvoltage or current exceeding programmable set points.  Store waveforms \nfor all 6 channels of voltage and current for a minimum of 10 cycles \nprior to the event and 50 cycles past the event.\n\n"
+    },
+    {
+      "source": "[2.2.9   Transformer\n\nProvide transformer section in switchgear in accordance with UL 1558 and \n\nas indicated.  Provide the transformer and section that is suitable for \nthe installation.  Provide a transformer conforming to the requirements of \nSection 26 20 00 INTERIOR DISTRIBUTION SYSTEM.\n]",
+      "selected": ""
+    },
+    {
+      "source": "[2.2.10   Heaters\n\nProvide 120-volt heaters in each switchgear section.  Provide heaters of \nsufficient capacity to control moisture condensation in the section, 250 \nwatts minimum, and controlled by a thermostat[ and humidistat] located in \nthe section.  Provide industrial type thermostat, high limit, to maintain \nsections within the range of 15 to 32 degrees C 60 to 90 degrees F.[  \nProvide humidistat with a range of 30 to 60 percent relative humidity.]  \nObtain supply voltage for the heaters from a control power transformer \nwithin the switchgear.  If heater voltage is different than switchgear \nvoltage, provide transformer rated to carry 125 percent of heater full \nload rating.  Provide transformer with a 220 degrees C insulation system \nwith a temperature rise not exceeding 115 degrees C and conforming to \nNEMA ST 20.[  Energize electric heaters in switchgear assemblies while the \nequipment is in storage or in place prior to being placed in service.  \nProvide method for easy connection of heater to external power source.  \nProvide temporary, reliable external power source if commercial power at \nrated voltage is not available on site.]\n \n]",
+      "selected": ""
+    },
+    {
+      "source": "[ showing on, off, stand-by, automatic, manual \ndepending on the application]",
+      "selected": " showing on, off, stand-by, automatic, manual \ndepending on the application"
+    },
+    {
+      "source": "[ as indicated on the plans]",
+      "selected": ""
+    },
+    {
+      "source": "[metal bezel ]",
+      "selected": "metal bezel "
+    },
+    {
+      "source": "[120 \nVAC]",
+      "selected": "120 \nVAC"
+    },
+    {
+      "source": "[24 VDC]",
+      "selected": ""
+    },
+    {
+      "source": "[125VDC]",
+      "selected": ""
+    },
+    {
+      "source": "[  Provide factory \ninstalled, white, plastic tubing, heat stamped with black block type \nletters.]",
+      "selected": "  Provide factory \ninstalled, white, plastic tubing, heat stamped with black block type \nletters."
+    },
+    {
+      "source": "[  Each control wire must be marked to the origin zone/wire \nname/destination zone over the entire length of the wire using a cured ink \nprocess]",
+      "selected": ""
+    },
+    {
+      "source": "[For all shipping split control \nwires, provide plug-in terminal blocks.  Terminal connections to remote \n\ndevices or sources must be front accessible via doors near each circuit \nbreaker.]",
+      "selected": "For all shipping split control \nwires, provide plug-in terminal blocks.  Terminal connections to remote \n\ndevices or sources must be front accessible via doors near each circuit \nbreaker."
+    },
+    {
+      "source": "[black]",
+      "selected": "black"
+    },
+    {
+      "source": "[_____]",
+      "selected": ""
+    },
+    {
+      "source": "[  Provide red laminated plastic label with \nwhite center core where indicated.]",
+      "selected": ""
+    },
+    {
+      "source": "[IEEE C37.20.1 and UL 1558]",
+      "selected": ""
+    },
+    {
+      "source": "[IEEE C37.20.1, IEEE C37.20.7, and UL 1558]",
+      "selected": "IEEE C37.20.1, IEEE C37.20.7, and UL 1558"
+    },
+    {
+      "source": "[2.5.2.2   Additional Design Tests\n\nIn addition to normal design tests, perform the following tests on the \nactual equipment.  Furnish reports which include results of design tests \nperformed on the actual equipment.\na.  Temperature rise tests.\nb.  Continuous current.\n]",
+      "selected": ""
+    },
+    {
+      "source": "[2.5.4   Cybersecurity Equipment\n\nFurnish cybersecurity documentation as outlined in Section 25 05 11 \nCYBERSECURITY FOR FACILITY_RELATED CONTROL SYSTEMS.\n]",
+      "selected": "2.5.4   Cybersecurity Equipment\n\nFurnish cybersecurity documentation as outlined in Section 25 05 11 \nCYBERSECURITY FOR FACILITY_RELATED CONTROL SYSTEMS.\n"
+    },
+    {
+      "source": "[2.6   COORDINATED POWER SYSTEM PROTECTION\n\nProvide a power system study as specified in Section 26 05 73 POWER SYSTEM \nSTUDIES.\n]",
+      "selected": "2.6   COORDINATED POWER SYSTEM PROTECTION\n\nProvide a power system study as specified in Section 26 05 73 POWER SYSTEM \nSTUDIES.\n"
+    },
+    {
+      "source": "[  Provide warning label data from Section 26 05 73 POWER SYSTEM \nSTUDIES.]",
+      "selected": "  Provide warning label data from Section 26 05 73 POWER SYSTEM \nSTUDIES."
+    },
+    {
+      "source": "[2.8   SERVICE ENTRANCE AVAILABLE FAULT CURRENT LABEL\n\nProvide label on exterior of switchgear used as service equipment listing \nthe maximum available fault current at that location.  Include on the \nlabel the date that the fault calculation was performed and the contact \ninformation for the organization that completed the calculation.  Locate \nthis self-adhesive warning label on the outside of the switchgear.  \nProvide label format as indicated.\n]",
+      "selected": "2.8   SERVICE ENTRANCE AVAILABLE FAULT CURRENT LABEL\n\nProvide label on exterior of switchgear used as service equipment listing \nthe maximum available fault current at that location.  Include on the \nlabel the date that the fault calculation was performed and the contact \ninformation for the organization that completed the calculation.  Locate \nthis self-adhesive warning label on the outside of the switchgear.  \nProvide label format as indicated.\n"
+    },
+    {
+      "source": "[2.9   MIMIC BUS LABELING\n\nProvide a mimic bus on the front of the equipment to diagrammatically show \nthe internal bus structure of the lineup.\n]",
+      "selected": ""
+    },
+    {
+      "source": "[IEEE C2]",
+      "selected": ""
+    },
+    {
+      "source": "[NFPA 70]",
+      "selected": "NFPA 70"
+    },
+    {
+      "source": "[3.2   GROUNDING\n\n[NFPA 70][IEEE C2], except maximum resistance-to-ground of grounding \nelectrode system must be [5][25] ohms under dry conditions.  Where the \nresistance obtained per NFPA 70 exceeds [5][25] ohms, contact the \nContracting officer for further instructions.\n3.2.1   Grounding Electrodes\nProvide driven ground rods as specified in Section 33 71 02 UNDERGROUND \nELECTRICAL DISTRIBUTION.  Connect ground conductors to the upper end of \nthe ground rods by exothermic weld or compression connector.  Provide \ncompression connectors at equipment end of ground conductors.\n3.2.2   Equipment Grounding\nProvide bare copper cable not smaller than No. 4/0 AWG not less than 610 mm\n 24 inches below grade connecting to the indicated ground rods.  When work \nin addition to that indicated or specified is directed to obtain the \nspecified ground resistance, the provision of the contract covering \n\"Changes\" applies.\n3.2.3   Connections\nMake joints in grounding conductors and loops by exothermic weld or \ncompression connector.  Install exothermic welds and compression \nconnectors as specified in Section 33 71 02 UNDERGROUND ELECTRICAL \nDISTRIBUTION.\n3.2.4   Grounding and Bonding Equipment\nUL 467, except as indicated or specified otherwise.\n]",
+      "selected": ""
+    },
+    {
+      "source": "[ Submit request for settings of breakers to the Contracting Officer after \napproval of switchgear and at least 30 days in advance of their \nrequirement.\n]",
+      "selected": ""
+    },
+    {
+      "source": "[Submit Required Settings of breakers to the Contracting Officer after \napproval of switchgear and at least 30 days in advance of their \nrequirement.\n]",
+      "selected": "Submit Required Settings of breakers to the Contracting Officer after \napproval of switchgear and at least 30 days in advance of their \nrequirement.\n"
+    },
+    {
+      "source": "[ per NETA ATS 7.1 A and values per \n7.1 C.]",
+      "selected": " per NETA ATS 7.1 A and values per \n7.1 C."
+    },
+    {
+      "source": "[\n(1)  Compare equipment nameplate data with specifications and approved \nshop drawings.\n(2)  Inspect physical, electrical, and mechanical condition.\n(3)  Verify appropriate anchorage, required area clearances, and \ncorrect alignment.\n(4)  Clean switchgear and verify shipping bracing, loose parts, and \ndocumentation shipped inside cubicles have been removed.\n(5)  Inspect all doors, panels, and sections for paint, dents, \nscratches, fit, and missing hardware.\n(6)  Verify that[ fuse and] circuit breaker sizes and types correspond \nto approved shop drawings as well as to the circuit breaker\u2019s \naddress for microprocessor-communication packages.\n(7)  Verify that current transformer ratios correspond to approved \nshop drawings.\n(8)  Inspect all bolted electrical connections for high resistance \nusing low-resistance ohmmeter, verifying  tightness of accessible \nbolted electrical connections by calibrated torque-wrench method, \nor performing thermographic survey.\n(9)  Confirm correct operation and sequencing of electrical and \nmechanical interlock systems.\n(10) Confirm correct application of manufacturer's recommended \nlubricants.\n(11) Inspect insulators for evidence of physical damage or \ncontaminated surfaces.\n(12) Verify correct barrier and shutter installation[ and operation].\n(13) Exercise all active components.\n(14) Inspect all mechanical indicating devices for correct operation.\n(15) Verify that filters are in place and vents are clear.\n(16) Test operation, alignment, and penetration of instrument \ntransformer withdrawal disconnects.\n(17) Inspect control power transformers.\n]",
+      "selected": "\n(1)  Compare equipment nameplate data with specifications and approved \nshop drawings.\n(2)  Inspect physical, electrical, and mechanical condition.\n(3)  Verify appropriate anchorage, required area clearances, and \ncorrect alignment.\n(4)  Clean switchgear and verify shipping bracing, loose parts, and \ndocumentation shipped inside cubicles have been removed.\n(5)  Inspect all doors, panels, and sections for paint, dents, \nscratches, fit, and missing hardware.\n(6)  Verify that circuit breaker sizes and types correspond \nto approved shop drawings as well as to the circuit breaker\u2019s \naddress for microprocessor-communication packages.\n(7)  Verify that current transformer ratios correspond to approved \nshop drawings.\n(8)  Inspect all bolted electrical connections for high resistance \nusing low-resistance ohmmeter, verifying  tightness of accessible \nbolted electrical connections by calibrated torque-wrench method, \nor performing thermographic survey.\n(9)  Confirm correct operation and sequencing of electrical and \nmechanical interlock systems.\n(10) Confirm correct application of manufacturer's recommended \nlubricants.\n(11) Inspect insulators for evidence of physical damage or \ncontaminated surfaces.\n(12) Verify correct barrier and shutter installation and operation.\n(13) Exercise all active components.\n(14) Inspect all mechanical indicating devices for correct operation.\n(15) Verify that filters are in place and vents are clear.\n(16) Test operation, alignment, and penetration of instrument \ntransformer withdrawal disconnects.\n(17) Inspect control power transformers.\n"
+    },
+    {
+      "source": "[ per NETA ATS 7.1 B and values per 7.1 D.]",
+      "selected": " per NETA ATS 7.1 B and values per 7.1 D."
+    },
+    {
+      "source": "[\n(6)  Perform phasing check on double-ended switchgear to ensure \ncorrect bus phasing from each source.\n]",
+      "selected": ""
+    },
+    {
+      "source": "[\n(7)  Verify operation of switchgear heaters.\n]",
+      "selected": ""
+    },
+    {
+      "source": "[ per NETA ATS 7.6.1.2 A and values \n7.6.1.2 C.]",
+      "selected": " per NETA ATS 7.6.1.2 A and values \n7.6.1.2 C."
+    },
+    {
+      "source": "[ per NETA ATS 7.6.1.2 B and values 7.6.1.2 D.]",
+      "selected": " per NETA ATS 7.6.1.2 B and values 7.6.1.2 D."
+    },
+    {
+      "source": "[\n(6)  Determine short-time pickup and delay by primary current \ninjection.\n]",
+      "selected": "\n(6)  Determine short-time pickup and delay by primary current \ninjection.\n"
+    },
+    {
+      "source": "[\n(7)  Determine ground-fault pickup and delay by primary current \ninjection.\n]",
+      "selected": "\n(7)  Determine ground-fault pickup and delay by primary current \ninjection.\n"
+    },
+    {
+      "source": "[\n(8)  Determine instantaneous pickup value by primary current injection.\n]",
+      "selected": "\n(8)  Determine instantaneous pickup value by primary current injection.\n"
+    },
+    {
+      "source": "[\n(9)  Activate auxiliary protective devices, such as ground-fault or \nundervoltage relays, to ensure operation of shunt trip devices; \nCheck the operation of electrically-operated breakers in their \ncubicle.\n]",
+      "selected": "\n(9)  Activate auxiliary protective devices, such as ground-fault or \nundervoltage relays, to ensure operation of shunt trip devices; \nCheck the operation of electrically-operated breakers in their \ncubicle.\n"
+    },
+    {
+      "source": "[ per NETA ATS 7.10.1 A and values \n7.10.1 C.]",
+      "selected": " per NETA ATS 7.10.1 A and values \n7.10.1 C."
+    },
+    {
+      "source": "[\n(1)  Compare equipment nameplate data with specifications and approved \nshop drawings.\n(2)  Inspect physical and mechanical condition.\n(3)  Verify correct connection.\n(4)  Verify that adequate clearances exist between primary and \nsecondary circuit.\n(5)  Inspect all bolted electrical connections for high resistance \nusing low-resistance ohmmeter, verifying  tightness of accessible \nbolted electrical connections by calibrated torque-wrench method, \nor performing thermographic survey.\n(6)  Verify that all required grounding and shorting connections \nprovide good contact.\n]",
+      "selected": "\n(1)  Compare equipment nameplate data with specifications and approved \nshop drawings.\n(2)  Inspect physical and mechanical condition.\n(3)  Verify correct connection.\n(4)  Verify that adequate clearances exist between primary and \nsecondary circuit.\n(5)  Inspect all bolted electrical connections for high resistance \nusing low-resistance ohmmeter, verifying  tightness of accessible \nbolted electrical connections by calibrated torque-wrench method, \nor performing thermographic survey.\n(6)  Verify that all required grounding and shorting connections \nprovide good contact.\n"
+    },
+    {
+      "source": "[ per NETA ATS 7.10.1 B and values 7.10.1 D.]",
+      "selected": " per NETA ATS 7.10.1 B and values 7.10.1 D."
+    },
+    {
+      "source": "[\n(1)  Perform resistance measurements through all bolted connections \nwith low-resistance ohmmeter, if applicable.\n(2)  Perform insulation-resistance tests.\n(3)  Perform polarity tests.\n(4)  Perform ratio-verification tests.\n]",
+      "selected": "\n(1)  Perform resistance measurements through all bolted connections \nwith low-resistance ohmmeter, if applicable.\n(2)  Perform insulation-resistance tests.\n(3)  Perform polarity tests.\n(4)  Perform ratio-verification tests.\n"
+    },
+    {
+      "source": "[ per NETA ATS 7.11.2 A and values \n7.11.2 C.]",
+      "selected": " per NETA ATS 7.11.2 A and values \n7.11.2 C."
+    },
+    {
+      "source": "[ per NETA ATS 7.11.2 B and values 7.11.2 D.]",
+      "selected": " per NETA ATS 7.11.2 B and values 7.11.2 D."
+    },
+    {
+      "source": "[\n(1)  Determine accuracy of meters at 25, 50, 75, and 100 percent of \nfull scale.\n(2)  Calibrate watthour meters according to manufacturer's published \ndata.\n(3)  Verify all instrument multipliers.\n(4)  Electrically confirm that current transformer and voltage \ntransformer secondary circuits are intact.\n]",
+      "selected": "\n(1)  Determine accuracy of meters at 25, 50, 75, and 100 percent of \nfull scale.\n(2)  Calibrate watthour meters according to manufacturer's published \ndata.\n(3)  Verify all instrument multipliers.\n(4)  Electrically confirm that current transformer and voltage \ntransformer secondary circuits are intact.\n"
+    },
+    {
+      "source": "[ per NETA ATS 7.13 A and values 7.13 \nC.]",
+      "selected": " per NETA ATS 7.13 A and values 7.13 \nC."
+    },
+    {
+      "source": "[\n(1)  Inspect ground system for compliance with contract plans and \nspecifications.\n]",
+      "selected": "\n(1)  Inspect ground system for compliance with contract plans and \nspecifications.\n"
+    },
+    {
+      "source": "[ per NETA ATS 7.13 B and values 7.13 D.]",
+      "selected": " per NETA ATS 7.13 B and values 7.13 D."
+    },
+    {
+      "source": "[\n(1)  IEEE 81.  Perform ground-impedance measurements utilizing the \nfall-of-potential method.  On systems consisting of \ninterconnected ground rods, perform tests after interconnections \nare complete.  On systems consisting of a single ground rod \nperform tests before any wire is connected.  Take measurements in \nnormally dry weather, not less than 48 hours after rainfall.  Use \na portable ground resistance tester in accordance with \nmanufacturer's instructions to test each ground or group of \ngrounds.  Use an instrument equipped with a meter reading \ndirectly in ohms or fractions thereof to indicate the ground \nvalue of the ground rod or grounding systems under test.\n(2)  Submit the measured ground resistance of each ground rod and \ngrounding system, indicating the location of the rod and \n\ngrounding system.  Include the test method and test setup (i.e., \npin location) used to determine ground resistance and soil \nconditions at the time the measurements were made.\n]",
+      "selected": "\n(1)  IEEE 81.  Perform ground-impedance measurements utilizing the \nfall-of-potential method.  On systems consisting of \ninterconnected ground rods, perform tests after interconnections \nare complete.  On systems consisting of a single ground rod \nperform tests before any wire is connected.  Take measurements in \nnormally dry weather, not less than 48 hours after rainfall.  Use \na portable ground resistance tester in accordance with \nmanufacturer's instructions to test each ground or group of \ngrounds.  Use an instrument equipped with a meter reading \ndirectly in ohms or fractions thereof to indicate the ground \nvalue of the ground rod or grounding systems under test.\n(2)  Submit the measured ground resistance of each ground rod and \ngrounding system, indicating the location of the rod and \n\ngrounding system.  Include the test method and test setup (i.e., \npin location) used to determine ground resistance and soil \nconditions at the time the measurements were made.\n"
+    },
+    {
+      "source": "[3.5.1.6   Cybersecurity Installation\n\nProvide product information for all components in switchgear that need \ncybersecurity documentation.  See Section 25 05 11 CYBERSECURITY FOR \nFACILITY-RELATED CONTROL SYSTEMS.\n]",
+      "selected": "3.5.1.6   Cybersecurity Installation\n\nProvide product information for all components in switchgear that need \ncybersecurity documentation.  See Section 25 05 11 CYBERSECURITY FOR \nFACILITY-RELATED CONTROL SYSTEMS.\n"
+    }
+  ],
+  "project_edits": [
+    {
+      "source": "f.  UL listed and labeled as service entrance \nequipment.",
+      "selected": "f. UL listed and labeled as service entrance equipment. Equipment must be labeled suitable for use as service equipment.\ng. SYNTHETIC Project Alpha addition: short-time withstand current must be at least 100 kA rms symmetrical at 480 V AC, 60 Hz, for 0.5 seconds.",
+      "reason": "SYNTHETIC duration basis and explicit service-equipment label"
+    },
+    {
+      "source": "a.  Voltage rating:  480Y/277 volts AC, 4-wire \n three-phase.",
+      "selected": "a. Voltage rating: 480Y/277 volts AC, 3-phase, 4-wire, 60 Hz, solidly grounded wye.",
+      "reason": "User-confirmed electrical system"
+    },
+    {
+      "source": "Government provided settings",
+      "selected": "Designer of Record provided settings",
+      "reason": "Designer supplies protective-device settings"
+    },
+    {
+      "source": "3.4.1   Exterior Location\nMount switchgear on concrete slab as follows:\na.  Unless otherwise indicated, provide the slab with dimensions at least \n200 mm 8 inches thick, reinforced with a 150 by 150 mm 6 by 6 inch No. \n6 mesh placed uniformly 100 mm 4 inches from the top of the slab.\nb.  Place slab on a 150 mm 6 inch thick, well-compacted gravel base. \nc.  Install slab such that the top of the concrete slab is approximately \n100 mm 4 inches above the finished grade.\nd.  Provide edges above grade with 15 mm 1/2 inch chamfer.\ne.  Provide slab of adequate size to project at least 200 mm 8 inches \nbeyond the equipment.\nf.  Provide conduit turnups and cable entrance space required by the \nequipment to be mounted.\ng.  Seal voids around conduit openings in slab with water- and \noil-resistant caulking or sealant.\nh.  Cut off and bush conduits 75 mm 3 inches above slab surface.\ni.  Provide concrete work as specified in Section 03 30 00 CAST-IN-PLACE \nCONCRETE.\n\n",
+      "selected": "",
+      "reason": "Indoor installation: delete exterior foundation requirements"
+    },
+    {
+      "source": "Submittals not having a \"G\" or \"S\" \nclassification are for information only.",
+      "selected": "",
+      "reason": "Administrative consistency: retain Contractor Quality Control approval for non-G/S submittals; delete contradictory information-only sentence"
+    }
+  ]
+}
