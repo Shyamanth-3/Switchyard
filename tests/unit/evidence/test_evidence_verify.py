@@ -1,6 +1,6 @@
 import pytest
 
-from procurement_core.evidence.verify import contains, quote_exists
+from procurement_core.evidence.verify import contains, evidence_used_ocr, quote_exists
 from procurement_core.schemas.common import Evidence
 from procurement_core.schemas.documents import ParsedDocument
 
@@ -54,3 +54,15 @@ def test_each_locator(locator):
 )
 def test_contains(text, quote, expected):
     assert contains(text, quote) is expected
+
+
+@pytest.mark.parametrize(
+    "locator",
+    [{"page": 3}, {"table_ref": {"table_id": "t"}}, {"paragraph_ref": {"paragraph_index": 7}}],
+)
+def test_ocr_pages_are_reported(locator):
+    evidence = Evidence.model_validate({"document_id": "d", "quote": "x"} | locator)
+    assert not evidence_used_ocr(DOC, evidence)
+    scanned = DOC.model_copy(deep=True)
+    scanned.pages[0].used_ocr = True
+    assert evidence_used_ocr(scanned, evidence)

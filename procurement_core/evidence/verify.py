@@ -69,6 +69,24 @@ def quote_exists(document: ParsedDocument, evidence: Evidence) -> bool:
     return all(contains(text, evidence.quote) for text in texts)
 
 
+def evidence_used_ocr(document: ParsedDocument, evidence: Evidence) -> bool:
+    """True if any page the evidence could come from was read by OCR."""
+    if evidence.page is not None:
+        return any(p.used_ocr for p in document.pages if p.page == evidence.page)
+    ref, para = evidence.table_ref, evidence.paragraph_ref
+    return any(
+        page.used_ocr
+        and (
+            (ref is not None and any(t.table_id == ref.table_id for t in page.tables))
+            or (
+                para is not None
+                and any(b.paragraph_index == para.paragraph_index for b in page.blocks)
+            )
+        )
+        for page in document.pages
+    )
+
+
 def verify_evidence(evidence: Evidence, document: ParsedDocument) -> Evidence:
     """Return a copy with verified set from the document text."""
     return evidence.model_copy(update={"verified": quote_exists(document, evidence)})

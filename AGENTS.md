@@ -85,6 +85,8 @@ Paths are under `procurement_core/` unless they start with another top-level fol
   Docling accurate mode is a second opinion on evidence pages only, never on whole documents.
   If the parsers disagree, emit `TABLE_EXTRACTION_CONFLICT` and set `needs_human_review`.
   Load Docling models once per process, never per request.
+- Evidence from a page read by OCR records `used_ocr`, and every finding that uses it must set
+  `needs_human_review`. OCR can drop labels and garble values. The compliance lane enforces this.
 - CC-1 first spends at most 1 hour comparing PyMuPDF and Docling on 3-4 real Siemens table pages,
   and reports value-level accuracy side by side.
 - Copy `requirement_kind` from the Requirement; never let the LLM choose it.

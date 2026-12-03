@@ -18,7 +18,7 @@ from procurement_core.schemas.documents import (
 
 from . import csi, docling_parser
 from .normalize import CIRCLED, normalize_text, strip_footnotes, strip_marks
-from .tables import mark_headers
+from .tables import is_condition, link_split_tables, mark_headers
 
 _MARK = re.compile(rf"^[a-z\d*\u2020\u2021{CIRCLED}]$")
 _POWER = re.compile(r"[x\u00d7*\u00b7]\s*10$")
@@ -126,6 +126,7 @@ def _tables(page: pymupdf.Page, number: int, marks: list[Mark]) -> list[ParsedTa
                         footnote_markers=marked,
                     )
                 )
+        cells = [part for c in cells for part in _split_conditions(page, c, cells)]
         mark_headers(cells)
         x0, y0, x1, y1 = found.bbox
         tables.append(
@@ -137,6 +138,42 @@ def _tables(page: pymupdf.Page, number: int, marks: list[Mark]) -> list[ParsedTa
             )
         )
     return tables
+
+
+def _split_conditions(page: pymupdf.Page, cell: TableCell, cells: list[TableCell]):
+    """Give each row its own lines when one condition cell spans several rows.
+
+    '254V / 508V / 635V' beside two rows of values becomes '254V, 508V' and '635V', by position.
+    """
+    if cell.row_span == 1 or cell.col == 0 or not is_condition(cell.text):
+        return [cell]
+    rows = {}
+    for r in range(cell.row, cell.row + cell.row_span):
+        edges = [c.bbox for c in cells if c.row == r and c.row_span == 1 and c.bbox]
+        if not edges:
+            return [cell]
+        rows[r] = (min(b.y0 for b in edges), max(b.y1 for b in edges))
+    grouped: dict[int, dict[int, list]] = {r: {} for r in rows}
+    for word in page.get_text("words", clip=_tup(cell.bbox)):
+        middle = (word[1] + word[3]) / 2
+        row = next((r for r, (top, end) in rows.items() if top <= middle < end), None)
+        if row is None:
+            return [cell]
+        key = next((y for y in grouped[row] if abs(y - middle) < 3), middle)
+        grouped[row].setdefault(key, []).append(word)
+    out = []
+    for r, (top, end) in rows.items():
+        lines = [
+            " ".join(w[4] for w in sorted(ws, key=lambda w: w[0]))
+            for _, ws in sorted(grouped[r].items())
+        ]
+        box = BBox(x0=cell.bbox.x0, y0=top, x1=cell.bbox.x1, y1=end)
+        out.append(
+            cell.model_copy(update={"row": r, "row_span": 1, "text": "\n".join(lines), "bbox": box})
+        )
+    whole = "".join("".join(c.text.split()) for c in out)
+    # If the words do not match the cell exactly, leave it alone.
+    return out if whole == "".join(cell.text.split()) else [cell]
 
 
 def has_grid(page: pymupdf.Page) -> bool:
@@ -242,6 +279,7 @@ def parse_pdf(
         _fill_spec(pages, page_lines)
     else:
         _fill_other(pages, page_lines, sum(sizes, Counter()), heading_sizes)
+    link_split_tables(pages)
     document = ParsedDocument(
         sha256=sha256, parser_version=parser_version, parser_config_hash=config, pages=pages
     )
