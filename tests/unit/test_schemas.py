@@ -10,9 +10,9 @@ from procurement_core.schemas.bids import (
     LeveledTotal,
     Money,
 )
-from procurement_core.schemas.common import BBox, Evidence
+from procurement_core.schemas.common import ActionItem, BBox, Evidence
 from procurement_core.schemas.documents import DocumentRecord, IngestItem
-from procurement_core.schemas.findings import ComplianceFinding, ReviewDecision
+from procurement_core.schemas.findings import ComplianceFinding, ComplianceReport, ReviewDecision
 from procurement_core.schemas.requirements import Requirement, RequirementSet, StatedValue
 from procurement_core.schemas.risk import ArrivalForecast, Assumption, RiskItem
 from procurement_core.schemas.service import DraftEmail
@@ -51,6 +51,7 @@ def requirement(**changes):
         "comparator": "minimum",
         "value": {"value_min": 100, "unit": "kA", "basis": {"voltage_v": 480}},
         "evidence": SPEC,
+        **REVIEW,
     }
     return Requirement.model_validate(data | changes)
 
@@ -231,6 +232,61 @@ def test_no_award_needs_human():
         AwardRecommendation(reasons=["gaps"], **REVIEW)
 
 
+def test_award_needs_evidence_unless_no_pick():
+    with pytest.raises(ValidationError, match="needs evidence"):
+        AwardRecommendation(recommended_bid_id="b", reasons=["lowest"], **REVIEW)
+    assert AwardRecommendation(recommended_bid_id="b", reasons=["lowest"], evidence=[BID], **REVIEW)
+    assert AwardRecommendation(reasons=["gaps"], **(REVIEW | REVIEWED))
+
+
+def test_requirement_has_confidence_and_review():
+    assert requirement(**REVIEWED).needs_human_review
+    with pytest.raises(ValidationError):
+        requirement(needs_human_review=True)
+    data = requirement().model_dump()
+    del data["confidence"]
+    with pytest.raises(ValidationError):
+        Requirement.model_validate(data)
+
+
+def test_action_points_to_a_result():
+    action = {"priority": 1, "action": "ask vendor", "reason": "deviation"}
+    assert ActionItem.model_validate(action | {"finding_ids": ["f1"]})
+    ref = {"target_type": "bid", "target_id": "b1"}
+    assert ActionItem.model_validate(action | {"result_refs": [ref]})
+    for extra in ({}, {"finding_ids": ["f1"], "evidence": [BID]}):
+        with pytest.raises(ValidationError):
+            ActionItem.model_validate(action | extra)
+
+
+def test_action_finding_must_exist():
+    data = {
+        "run_id": "r",
+        "trace_id": "t",
+        "stats": {"latency_seconds": 1},
+        "spec_document_id": "spec",
+        "submittal_document_ids": ["sub"],
+        "findings": [finding().model_dump()],
+    }
+    action = {"priority": 1, "action": "a", "reason": "b", "finding_ids": ["f1"]}
+    assert ComplianceReport.model_validate(data | {"actions": [action]})
+    with pytest.raises(ValidationError, match="unknown finding"):
+        ComplianceReport.model_validate(data | {"actions": [action | {"finding_ids": ["f9"]}]})
+
+
+def test_missing_works_without_pages():
+    changes = {"status": "missing", "validation": None, "submittal_evidence": []}
+    assert finding(**changes, pages_searched=[{"document_id": "sub"}]).status == "missing"
+
+
+def test_user_assumption_is_labeled():
+    data = {"name": "review", "value": 2, "unit": "weeks"}
+    assert Assumption.model_validate(data | {"source": "user_assumption"})
+    for extra in ({}, {"source": "user"}, {"source": "user_assumption", "evidence": BID}):
+        with pytest.raises(ValidationError):
+            Assumption.model_validate(data | extra)
+
+
 def test_document_assumption_needs_evidence():
     with pytest.raises(ValidationError):
         Assumption(name="review", value=2, unit="weeks", source="document")
@@ -245,11 +301,17 @@ def test_risk_float_is_checked():
         "float_days_p50": 5,
         "float_days_p90": -5,
         "suggested_action": "expedite",
+        "assumptions": [
+            {"name": "review", "value": 2, "unit": "weeks", "source": "user_assumption"}
+        ],
         **REVIEW,
     }
     assert RiskItem.model_validate(data)
     with pytest.raises(ValidationError):
         RiskItem.model_validate(data | {"float_days_p90": 5})
+    with pytest.raises(ValidationError, match="labeled assumption"):
+        RiskItem.model_validate(data | {"assumptions": []})
+    assert RiskItem.model_validate(data | {"assumptions": [], "evidence": [BID]})
 
 
 def test_override_needs_note():

@@ -148,6 +148,13 @@ class ComplianceReport(RunResult):
     submittal_document_ids: list[NonEmptyStr] = Field(min_length=1)
     findings: list[ComplianceFinding]
 
+    @model_validator(mode="after")
+    def _actions_point_to_findings(self):
+        known = {f.finding_id for f in self.findings}
+        if any(not set(a.finding_ids) <= known for a in self.actions):
+            raise ValueError("an action references an unknown finding")
+        return self
+
 
 class FindingEvidence(StrictModel):
     """Response only; `is_current` is computed by the repository and never stored."""
@@ -158,7 +165,7 @@ class FindingEvidence(StrictModel):
 
 class ReviewDecision(StrictModel):
     run_id: NonEmptyStr
-    target_type: Literal["finding", "bid", "award", "risk"]
+    target_type: Literal["requirement", "finding", "bid", "award", "risk"]
     target_id: NonEmptyStr
     decision: Literal["approve", "override", "reject"]
     override_status: FindingStatus | None = None

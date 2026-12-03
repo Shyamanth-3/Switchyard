@@ -3,16 +3,17 @@
 from dataclasses import dataclass
 
 from procurement_core.retrieval.filters import SearchFilter
-from procurement_core.schemas.common import BBox, TableRef
+from procurement_core.schemas.common import BBox, ParagraphRef, TableRef
 from procurement_core.schemas.documents import DocumentRecord, ParsedDocument
 
 
 @dataclass(frozen=True)
 class SearchHit:
     document_id: str
-    page: int
     text: str
     score: float
+    page: int | None = None
+    paragraph_ref: ParagraphRef | None = None
     section_path: str | None = None
     bbox: BBox | None = None
     table_ref: TableRef | None = None

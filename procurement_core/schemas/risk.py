@@ -10,18 +10,20 @@ from .common import Evidence, NonEmptyStr, ReviewableModel, RunResult, StrictMod
 
 
 class Assumption(StrictModel):
-    """A number used in the forecast: typed in by the user, or cited."""
+    """A number used in the forecast. Outputs must show a user assumption as one."""
 
     name: NonEmptyStr
     value: float
     unit: NonEmptyStr
-    source: Literal["user", "document"]
+    source: Literal["user_assumption", "document"]
     evidence: Evidence | None = None
 
     @model_validator(mode="after")
     def _cited(self):
         if self.source == "document" and self.evidence is None:
             raise ValueError("a document assumption needs evidence")
+        if self.source == "user_assumption" and self.evidence is not None:
+            raise ValueError("a user assumption must not look cited")
         return self
 
 
@@ -63,6 +65,12 @@ class RiskItem(ReviewableModel):
     suggested_action: NonEmptyStr
     assumptions: list[Assumption] = Field(default_factory=list)
     evidence: list[Evidence] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _has_source(self):
+        if not self.evidence and not self.assumptions:
+            raise ValueError("a risk needs evidence or a labeled assumption")
+        return self
 
     @model_validator(mode="after")
     def _float_matches(self):

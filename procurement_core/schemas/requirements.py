@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from .common import Evidence, NonEmptyStr, RunResult, StrictModel
+from .common import Evidence, NonEmptyStr, ReviewableModel, RunResult, StrictModel
 
 
 class RequirementKind(StrEnum):
@@ -59,7 +59,7 @@ class StatedValue(StrictModel):
         return self
 
 
-class Requirement(StrictModel):
+class Requirement(ReviewableModel):
     """One atomic requirement. The ID uses the spec paragraph when there is one."""
 
     requirement_id: NonEmptyStr = Field(examples=["2.2.3-a"])

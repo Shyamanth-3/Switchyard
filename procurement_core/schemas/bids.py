@@ -157,6 +157,8 @@ class AwardRecommendation(ReviewableModel):
     def _abstaining_goes_to_human(self):
         if self.recommended_bid_id is None and not self.needs_human_review:
             raise ValueError("no recommendation requires human review")
+        if self.recommended_bid_id is not None and not self.evidence:
+            raise ValueError("an award recommendation needs evidence")
         return self
 
 

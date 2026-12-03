@@ -54,13 +54,18 @@ Paths are under `procurement_core/` unless they start with another top-level fol
 ## Contracts
 
 - Interfaces return `Success[T] | Failure`. MCP sets `isError` only for `Failure`.
+- Evidence needs a page, table_ref or paragraph_ref. Verify the quote at every locator given.
+- Actions reference finding IDs (or `result_refs`); they never carry evidence.
+- Outputs must show a `user_assumption` as "User assumption".
+- LLMs never decide commercial requirements, but may extract exclusions with verified quotes.
 - Page numbers start at 1. Boxes are PDF points from the top-left corner.
 - Spec requirement IDs use the paragraph number when there is one, such as `2.2.3-a`.
 - UFGS is a guide spec. The requirement extractor skips spec-writer NOTE blocks. Unchosen bracketed
   options go in `unresolved_options`. The demo uses a "Project Alpha" spec with options chosen,
   made by the data lane.
-- Parser routing (ARCHITECTURE.md section 8.0): specs use PyMuPDF text with CSI numbering;
-  datasheets, submittals and bids use Docling; scanned pages always use Docling with OCR. Load
+- Parser routing (ARCHITECTURE.md section 8.0): PDF specs use PyMuPDF text with CSI
+  numbering; Word specs and all other documents use Docling; CSV and XLSX use the tabular reader;
+  scanned pages always use Docling with OCR. Load
   Docling models once per process, never per request.
 - CC-1 first spends at most 1 hour comparing PyMuPDF and Docling on 3-4 real Siemens table pages,
   and reports value-level accuracy side by side.

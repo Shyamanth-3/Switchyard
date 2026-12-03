@@ -58,24 +58,37 @@ class TableRef(StrictModel):
     sheet: str | None = None
 
 
+class ParagraphRef(StrictModel):
+    """Paragraph location. The index starts at 0 and counts within the whole document."""
+
+    section_number: str | None = Field(default=None, description="None if unnumbered")
+    paragraph_index: int = Field(ge=0)
+
+
 class PageRef(StrictModel):
+    """A searched page. `page` is None when a whole document without pages was searched."""
+
     document_id: NonEmptyStr
-    page: PageNumber
+    page: PageNumber | None = None
 
 
 class Evidence(StrictModel):
-    """A verbatim quote and its location.
-
-    Pages start at 1. A spreadsheet's sheets count as pages; plain text is page 1.
-    """
+    """A verbatim quote with at least one locator. Pages start at 1."""
 
     document_id: NonEmptyStr
-    page: PageNumber
+    page: PageNumber | None = None
+    paragraph_ref: ParagraphRef | None = None
     bbox: BBox | None = None
     section_path: str | None = None
     table_ref: TableRef | None = None
     quote: NonEmptyStr
     verified: bool = False
+
+    @model_validator(mode="after")
+    def _has_locator(self):
+        if self.page is None and self.table_ref is None and self.paragraph_ref is None:
+            raise ValueError("evidence needs a page, table_ref or paragraph_ref")
+        return self
 
 
 class ConfidenceSignal(StrictModel):
@@ -97,13 +110,27 @@ class Money(StrictModel):
     currency: str = Field(pattern=r"^[A-Z]{3}$")
 
 
+class ResultRef(StrictModel):
+    """Points to a saved result that is not a finding."""
+
+    target_type: Literal["requirement", "bid", "scope_item", "award", "risk"]
+    target_id: NonEmptyStr
+
+
 class ActionItem(StrictModel):
-    """One line of the 'what to do now' summary."""
+    """One line of the 'what to do now' summary. The results it points to hold the evidence."""
 
     priority: int = Field(ge=1)
     action: NonEmptyStr
     reason: NonEmptyStr
-    evidence: list[Evidence] = Field(default_factory=list)
+    finding_ids: list[NonEmptyStr] = Field(default_factory=list)
+    result_refs: list[ResultRef] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _points_to_a_result(self):
+        if not self.finding_ids and not self.result_refs:
+            raise ValueError("an action must reference a finding or another result")
+        return self
 
 
 class RunStats(StrictModel):

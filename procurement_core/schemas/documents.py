@@ -45,7 +45,9 @@ class DocumentRecord(StrictModel):
 
 class TextBlock(StrictModel):
     block_id: NonEmptyStr
-    page: PageNumber
+    page: PageNumber | None = None
+    section_number: str | None = None
+    paragraph_index: int | None = Field(default=None, ge=0)
     text: str
     bbox: BBox | None = None
     section_path: str | None = None
@@ -64,7 +66,7 @@ class TableCell(StrictModel):
 
 class ParsedTable(StrictModel):
     table_id: NonEmptyStr
-    page: PageNumber
+    page: PageNumber | None = None
     cells: list[TableCell]
     bbox: BBox | None = None
     section_path: str | None = None
@@ -87,12 +89,33 @@ class ParsedPage(StrictModel):
 
 
 class ParsedDocument(StrictModel):
-    """Shared across projects, so it is keyed by file hash and has no document ID."""
+    """Shared across projects, so it is keyed by file hash and has no document ID.
+
+    Content with pages goes in `pages`. Word, Excel and plain text go in `blocks` and `tables`.
+    """
 
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     parser_version: NonEmptyStr
     parser_config_hash: NonEmptyStr
-    pages: list[ParsedPage]
+    pages: list[ParsedPage] = Field(default_factory=list)
+    blocks: list[TextBlock] = Field(default_factory=list)
+    tables: list[ParsedTable] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _unique_locators(self):
+        pages = [p.page for p in self.pages]
+        tables = [t for p in self.pages for t in p.tables] + self.tables
+        blocks = [b for p in self.pages for b in p.blocks] + self.blocks
+        table_ids = [t.table_id for t in tables]
+        indexes = [b.paragraph_index for b in blocks if b.paragraph_index is not None]
+        for values in (pages, table_ids, indexes):
+            if len(values) != len(set(values)):
+                raise ValueError("page numbers, table IDs and paragraph indexes must be unique")
+        if any(
+            item.page not in (None, p.page) for p in self.pages for item in [*p.blocks, *p.tables]
+        ):
+            raise ValueError("a block or table must match the page that holds it")
+        return self
 
 
 class IngestItem(StrictModel):

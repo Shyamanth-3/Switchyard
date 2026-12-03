@@ -38,7 +38,7 @@ class ReviewPackageRequest(StrictModel):
 
 
 class PendingReview(StrictModel):
-    target_type: Literal["finding", "bid", "award", "risk"]
+    target_type: Literal["requirement", "finding", "bid", "award", "risk"]
     target_id: NonEmptyStr
     review_hint: NonEmptyStr
 

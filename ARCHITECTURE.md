@@ -256,7 +256,8 @@ LangGraph SQLite checkpointer in a separate file: `checkpoints.db`.
 ```python
 class Evidence(BaseModel):
     document_id: str
-    page: int
+    page: int | None  # at least one of page, table_ref, paragraph_ref is required
+    paragraph_ref: ParagraphRef | None  # section number + paragraph index
     bbox: BBox | None
     section_path: str | None
     table_ref: TableRef | None  # table id + row/col for tabular values
@@ -281,6 +282,15 @@ class ComplianceFinding(BaseModel):
     needs_human_review: bool
     review_hint: str | None  # exactly what a human should check, and where
 ```
+
+### Source and review rules
+- Every `Requirement` has confidence and review fields.
+- Every `Evidence` has at least one locator: page, table_ref or paragraph_ref. The quote must exist at every locator given.
+- PDF content goes in `ParsedDocument.pages`. Word, Excel and plain text go in its `blocks` and `tables`.
+- An award recommendation needs evidence, unless it makes no pick.
+- "What to do now" items hold no evidence. They reference finding IDs, or `result_refs` for bids, risks, awards, scope items and requirements.
+- A delivery risk needs evidence or a labeled assumption. Outputs must show `user_assumption` as "User assumption".
+- In `pages_searched`, a missing page number means the whole page-less document was searched.
 
 ### Envelopes (every tool, every endpoint)
 ```python
@@ -313,8 +323,10 @@ Discriminated union on `success`. A deviation is **never** an error.
 
 ### 8.0 Parser routing
 Route by document type, not by detecting tables on each page:
-- **Spec:** PyMuPDF text only. Find sections by regex on CSI numbering (`PART n`, `n.n`, `n.n.n`). Skip the table of contents.
-- **Datasheet, submittal or bid:** Docling. A datasheet is stored with type `submittal`.
+- **Spec as a PDF:** PyMuPDF text only. Find sections by regex on CSI numbering (`PART n`, `n.n`, `n.n.n`). Skip the table of contents.
+- **Spec as a Word file:** Docling.
+- **CSV or XLSX, any type:** tabular reader.
+- **Datasheet, submittal, bid, schedule or other:** Docling. A datasheet is stored with type `submittal`.
 - **Any page with little or no text (a scan):** Docling with OCR, for every document type.
 
 Load Docling models once per process, at API or MCP server startup, never per request.
