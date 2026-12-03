@@ -1,0 +1,56 @@
+import pytest
+
+from procurement_core.evidence.verify import contains, quote_exists
+from procurement_core.schemas.common import Evidence
+from procurement_core.schemas.documents import ParsedDocument
+
+DOC = ParsedDocument.model_validate(
+    {
+        "sha256": "a" * 64,
+        "parser_version": "1",
+        "parser_config_hash": "c",
+        "pages": [
+            {
+                "page": 3,
+                "normalized_text": "Main bus 65 kA.",
+                "blocks": [
+                    {"block_id": "b", "page": 3, "paragraph_index": 7, "text": "Main bus 65 kA."}
+                ],
+                "tables": [
+                    {"table_id": "t", "page": 3, "cells": [{"row": 1, "col": 2, "text": "65\nkA"}]}
+                ],
+            }
+        ],
+    }
+)
+
+
+@pytest.mark.parametrize(
+    "locator",
+    [
+        {"page": 3},
+        {"table_ref": {"table_id": "t", "row": 1, "col": 2}},
+        {"paragraph_ref": {"paragraph_index": 7}},
+    ],
+)
+def test_each_locator(locator):
+    for quote, expected in (("65  kA", True), ("5 kA", False), ("100 kA", False)):
+        evidence = Evidence.model_validate({"document_id": "d", "quote": quote} | locator)
+        assert quote_exists(DOC, evidence) is expected
+
+
+@pytest.mark.parametrize(
+    ("text", "quote", "expected"),
+    [
+        ("range -25 to 70", "25", False),
+        ("-25 C", "25 C", False),
+        ("-25 C", "-25 C", True),
+        ("5-10 A", "10 A", True),
+        ("circuit-\nbreaker", "circuit-breaker", True),
+        ("rated 100\u2461 kA", "100 kA", True),
+        ("main bus\n\nrating 65\nkA", "bus rating 65 kA", True),
+        ("rated 100 kA", "", False),
+    ],
+)
+def test_contains(text, quote, expected):
+    assert contains(text, quote) is expected

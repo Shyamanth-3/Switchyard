@@ -72,13 +72,15 @@ Paths are under `procurement_core/` unless they start with another top-level fol
     it and its hyphen. `slug` is the item title in lowercase ASCII; each run of non-alphanumeric
     characters becomes one `-`; trim it and cut at a word boundary to at most 60 characters. A
     duplicate slug in the same section gets `-2`, `-3` in text order.
-- UFGS is a guide spec. The requirement extractor skips spec-writer NOTE blocks. Unchosen bracketed
+- UFGS is a guide spec. Ingest removes spec-writer NOTE blocks
+  from blocks and page text, so notes never reach the requirement extractor. Unchosen bracketed
   options go in `unresolved_options`. The demo uses a "Project Alpha" spec with options chosen,
   made by the data lane.
-- Parser routing (ARCHITECTURE.md section 8.0): PDF specs use PyMuPDF text with CSI
-  numbering; Word specs and all other documents use Docling; CSV and XLSX use the tabular reader;
-  scanned pages always use Docling with OCR. Load
-  Docling models once per process, never per request.
+- Parser routing (ARCHITECTURE.md section 8.0): PyMuPDF text and tables for all digital PDFs;
+  Docling with OCR for scanned pages; Docling for Word; the tabular reader for CSV and XLSX.
+  Docling accurate mode is a second opinion on evidence pages only, never on whole documents.
+  If the parsers disagree, emit `TABLE_EXTRACTION_CONFLICT` and set `needs_human_review`.
+  Load Docling models once per process, never per request.
 - CC-1 first spends at most 1 hour comparing PyMuPDF and Docling on 3-4 real Siemens table pages,
   and reports value-level accuracy side by side.
 - Copy `requirement_kind` from the Requirement; never let the LLM choose it.
