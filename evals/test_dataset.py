@@ -58,6 +58,7 @@ def test_expected_issue_outcomes_and_missing_attachment():
         "10-range-pass": ("2.2.1-c", "complies"),
         "14-missing-document": ("1.4-sd06-design", "missing"),
         "15-basis-unstated": ("2.2.1-c", "insufficient_data"),
+        "17-range-crossing": ("2.2.1-c", "insufficient_data"),
     }
     for case, (rid, status) in expected.items():
         truth = GroundTruth.model_validate_json((DEV / case / "ground_truth.json").read_text())

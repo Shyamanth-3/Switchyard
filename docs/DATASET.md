@@ -16,7 +16,7 @@ uv run --frozen --group eval pytest evals -q
 uv run --frozen --group eval ruff check evals
 ```
 
-The generator command produces all 16 dev cases, the manifest, and the Project
+The generator command produces all 17 dev cases, the manifest, and the Project
 Alpha specification in one invocation. It needs no network after uv has installed
 the locked dependencies. `--parameters path/to/cases.json` selects another case
 parameter file. Output remains in `evals/dev/`; the manifest, rather than a directory
@@ -96,6 +96,7 @@ not a valid test certificate. The submitted package is exactly the manifest's fi
 | 14 | Required design-test attachment absent | missing, with package pages searched |
 | 15 | SCCR voltage basis unstated | insufficient_data |
 | 16 | Low SCCR, footnote exclusion, absent attachment, split table | All issues labeled |
+| 17 | Assembly rating range 65–120 kA crosses the 100 kA minimum | insufficient_data |
 
 Each case scores **eight atomic requirements**, with paragraph-derived IDs, and
 three commercial scope items for each of two bids. This is a deliberately scoped

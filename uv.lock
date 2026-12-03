@@ -2642,6 +2642,7 @@ wheels = [
 name = "switchyard"
 version = "0.1.0"
 source = { editable = "." }
+default-groups = ["dev", "eval"]
 dependencies = [
     { name = "docling" },
     { name = "fastapi" },
@@ -2697,7 +2698,7 @@ dev = [
     { name = "pytest", specifier = "==9.2.0" },
     { name = "ruff", specifier = "==0.17.6" },
 ]
-eval = [{ name = "reportlab", specifier = ">=5.1.3" }]
+eval = [{ name = "reportlab", specifier = "==5.1.3" }]
 
 [[package]]
 name = "sympy"

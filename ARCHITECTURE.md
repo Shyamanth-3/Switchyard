@@ -207,8 +207,8 @@ switchyard/
 │       └── static/index.html     # upload, results, highlight viewer, downloads
 │
 ├── evals/
+│   ├── dev/                      # switchgear tuning cases
 │   ├── datasets/
-│   │   ├── dev/                  # switchgear tuning cases
 │   │   ├── heldout/              # switchboards, untouched until the end
 │   │   └── blind/                # cases written by someone who hasn't seen the code
 │   ├── generators/               # synthetic submittals and bids with seeded issues + ground truth JSON
@@ -377,7 +377,7 @@ Signals:
 - retrieval score margin
 - page parse quality (OCR or not, warnings)
 
-Thresholds are tuned on `evals/datasets/dev`. The goal is **high accuracy on answered items**: when in doubt, `needs_human_review = true` with a specific `review_hint`. Weights are published in the README.
+Thresholds are tuned on `evals/dev`. The goal is **high accuracy on answered items**: when in doubt, `needs_human_review = true` with a specific `review_hint`. Weights are published in the README.
 
 ---
 
@@ -430,9 +430,9 @@ Every tool has validated inputs, a structured output (`Success[T] | Failure`) an
 ## 13. Evaluation
 
 **Datasets**
-- `dev/`: switchgear. Real public spec and datasheets plus generated submittals and bids with **seeded issues** and ground-truth JSON.
-- `heldout/`: switchboards (UFGS 26 24 13), untouched until final testing.
-- `blind/`: 5+ cases written by someone who hasn't seen the code.
+- `evals/dev/`: switchgear. Real public spec and datasheets plus generated submittals and bids with **seeded issues** and ground-truth JSON.
+- `evals/datasets/heldout/`: switchboards (UFGS 26 24 13), untouched until final testing.
+- `evals/datasets/blind/`: 5+ cases written by someone who hasn't seen the code.
 
 **Nasty cases to include:** exclusions in fine print or footnotes; "or approved equal"; unit variants (kA / kAIC / "65,000 A"); values given as ranges; tables split across pages; separately priced alternates; scope silently omitted; a different voltage or duration basis; scanned pages.
 

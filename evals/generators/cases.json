@@ -18,6 +18,7 @@
     {"id": "14-missing-document", "issue": "missing_document", "omit_design_tests": true},
     {"id": "15-basis-unstated", "issue": "unstated_basis", "rating_voltage_v": null},
     {"id": "16-compound", "issue": "compound", "sccr_ka": 65, "omit_design_tests": true,
-     "bid_scope": "excluded", "split_table": true}
+     "bid_scope": "excluded", "split_table": true},
+    {"id": "17-range-crossing", "issue": "range_crossing", "sccr_range_ka": [65, 120]}
   ]
 }

@@ -36,11 +36,14 @@ dev = [
     "ruff==0.17.6",
 ]
 eval = [
-    "reportlab>=5.1.3",
+    "reportlab==5.1.3",
 ]
 
+[tool.uv]
+default-groups = ["dev", "eval"]
+
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "evals"]
 pythonpath = ["."]
 
 [tool.ruff]

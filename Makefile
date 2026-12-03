@@ -6,9 +6,9 @@ test:
 lint:
 	uv run ruff check .
 eval:
-	uv run python -m evals.run_eval
+	uv run --group eval python -m evals.run_eval
 eval-data:
-	uv run python -m evals.generators
+	uv run --group eval python -m evals.generators
 sources:
 	uv run python scripts/fetch_sources.py
 spike:
