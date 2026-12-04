@@ -508,3 +508,73 @@ def test_voltage_stated_only_in_submittal_needs_project_basis():
         project_defaults=MeasurementBasis(voltage_v=480),
     )
     assert with_defaults.outcome == "pass"
+
+
+@pytest.mark.parametrize(
+    "qualifier",
+    ["up to", "less than", "not more than", "not exceeding", "maximum", "at most"],
+)
+@pytest.mark.parametrize(("number", "outcome"), [(65, "fail"), (120, "insufficient_data")])
+def test_quoted_upper_limit_is_not_a_point_value(qualifier, number, outcome):
+    evidence = EVIDENCE.model_copy(update={"quote": f"Rated {qualifier} {number} kA"})
+    result = validate_numeric(
+        requirement(scalar(100)),
+        scalar(number),
+        quantity_type="continuous_current",
+        provided_evidence=evidence,
+    )
+    assert result.outcome == outcome, result.reason
+
+
+@pytest.mark.parametrize(
+    ("spec_quote", "offer_quote", "comparator", "outcome"),
+    [
+        ("100 kA", "not 100 kA", "minimum", "insufficient_data"),
+        ("100 kA", "not at least 100 kA", "minimum", "insufficient_data"),
+        ("100 kA", "less than 100 kA", "minimum", "fail"),
+        ("100 kA", "at most 100 kA", "minimum", "insufficient_data"),
+        ("100 kA", "not more than 100 kA", "maximum", "pass"),
+        ("less than 100 kA", "100 kA", "maximum", "fail"),
+        ("less than 100 kA", "less than 100 kA", "maximum", "pass"),
+        ("maximum of 100 kA", "100 kA", "minimum", "insufficient_data"),
+        ("not 100 kA", "100 kA", "minimum", "insufficient_data"),
+    ],
+)
+def test_quoted_limit_direction_and_negation(spec_quote, offer_quote, comparator, outcome):
+    req = requirement(
+        scalar(100), comparator, evidence=EVIDENCE.model_copy(update={"quote": spec_quote})
+    )
+    result = validate_numeric(
+        req,
+        scalar(100),
+        quantity_type="continuous_current",
+        provided_evidence=EVIDENCE.model_copy(update={"quote": offer_quote}),
+    )
+    assert result.outcome == outcome, result.reason
+
+
+@pytest.mark.parametrize(
+    ("field", "vendor", "different", "quantity", "without_default"),
+    [
+        ("frequency_hz", 60, 50, "continuous_current", "pass"),
+        ("current_type", "ac", "dc", "continuous_current", "pass"),
+        (
+            "rating_term",
+            "assembly SCCR",
+            "interrupting current",
+            "short_circuit_current",
+            "insufficient_data",
+        ),
+        ("duration_s", 0.5, 1, "short_time_withstand", "insufficient_data"),
+    ],
+)
+def test_spec_silent_uses_project_basis(field, vendor, different, quantity, without_default):
+    req = requirement(scalar(100))
+    offer = scalar(100, **{field: vendor})
+    for default, outcome in (
+        (None, without_default),
+        (MeasurementBasis(**{field: vendor}), "pass"),
+        (MeasurementBasis(**{field: different}), "not_comparable"),
+    ):
+        result = validate_numeric(req, offer, quantity_type=quantity, project_defaults=default)
+        assert result.outcome == outcome, result.reason

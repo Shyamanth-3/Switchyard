@@ -136,6 +136,7 @@ def compare_basis(
     missing = []
     unstated_mandatory = []
     missing_spec_voltage = False
+    missing_spec = []
     for field, mandatory in fields.items():
         expected, offered = getattr(required, field), getattr(provided, field)
         label = _LABELS[field]
@@ -146,6 +147,8 @@ def compare_basis(
         if expected is None:
             if field == "voltage_v" and offered is not None:
                 missing_spec_voltage = True
+            if offered is not None and (mandatory or field == "rating_term"):
+                missing_spec.append(label)
             if mandatory and offered is None:
                 unstated_mandatory.append(label)
             continue
@@ -160,6 +163,12 @@ def compare_basis(
         return ValidationResult(
             outcome="insufficient_data",
             reason="Spec voltage basis not stated and no project defaults.",
+        )
+    if missing_spec:
+        return ValidationResult(
+            outcome="insufficient_data",
+            reason=f"The spec does not state the {' or '.join(missing_spec)} basis "
+            "and no project default supplies it.",
         )
     if missing:
         return ValidationResult(
