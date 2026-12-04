@@ -8,9 +8,10 @@ from procurement_core.schemas.bids import ClockStart, ScopeItem, ScopeStatus, Us
 from procurement_core.schemas.common import ErrorCode, ErrorDetail, Failure, Money, RunStats
 from procurement_core.schemas.documents import DocumentRecord, DocumentType, ParsedDocument
 from procurement_core.schemas.requirements import Requirement
+from procurement_core.schemas.service import LevelBidsRequest
 from procurement_core.specialists.bid_leveling.extract import EMPTY, XBid, XExclusion, XPriced
 from procurement_core.specialists.bid_leveling.level import derive_scope
-from procurement_core.specialists.bid_leveling.pipeline import CommercialTerms, level_bids
+from procurement_core.specialists.bid_leveling.pipeline import level_bids
 
 STATS = RunStats(models=["m"], input_tokens=1, output_tokens=1, cost_usd=0.01, latency_seconds=1)
 SCOPE = [
@@ -138,10 +139,15 @@ def b_bid(**kw):
     )
 
 
-def run(a=None, b=None, fail=(), **kw):
+def request(**fields):
+    return LevelBidsRequest(project_id="p", bid_document_ids=["x"], **({"scope": SCOPE} | fields))
+
+
+def run(a=None, b=None, fail=(), options=None, **fields):
+    """`fields` go on the request; `options` are level_bids keyword arguments."""
     docs = [(record("vendor-a"), pdf(A_TEXT)), (record("vendor-b"), xlsx(B_LINES))]
     llm = FakeLLM({"vendor-a": a or a_bid(), "vendor-b": b or b_bid()}, fail)
-    return level_bids(docs, llm, scope=kw.pop("scope", SCOPE), **kw)
+    return level_bids(docs, llm, request(**fields), **(options or {}))
 
 
 def cell(result, bid, scope):
@@ -233,8 +239,7 @@ def test_unclear_exclusion_becomes_unclear_cell():
 
 
 def test_validators_decide_commercial_terms():
-    terms = CommercialTerms(freight_terms="FOB jobsite", needed_on=date(2027, 1, 1))
-    result, _ = run(terms=terms)
+    result, _ = run(required_freight_terms="FOB jobsite", need_by_date=date(2027, 1, 1))
     a = next(b for b in result.bids if b.bid_id == "vendor-a")
     assert a.needs_human_review and "freight terms: not_comparable" in a.review_hint
     assert "price validity: insufficient_data" in a.review_hint
@@ -297,7 +302,31 @@ def test_scope_from_requirements_adds_uncovered_features_only():
 def test_dollar_sign_is_usd_with_review(quote, amount):
     b = b_bid(base_price=XPriced(quote=quote, amount=amount))
     docs = [(record("vendor-b"), pdf("Vendor B Electric\n" + quote))]
-    result, _ = level_bids(docs, FakeLLM({"vendor-b": b}), scope=[])
+    result, _ = level_bids(docs, FakeLLM({"vendor-b": b}), request(scope=[]))
     bid = result.bids[0]
     assert bid.base_price.price == Money(amount=Decimal(95000), currency="USD")
     assert "currency taken as USD" in bid.review_hint
+
+
+def test_spec_requirements_join_scope_only_when_asked_and_dates_place_lead_times():
+    req = Requirement.model_validate(
+        {
+            "requirement_id": "2.2.6-a",
+            "spec_document_id": "s",
+            "kind": "feature",
+            "subject": "Arc flash maintenance switch",
+            "text": "t",
+            "confidence": 1,
+            "needs_human_review": False,
+            "evidence": {"document_id": "s", "page": 1, "quote": "q"},
+        }
+    )
+    dates = {"order_date": date(2027, 1, 4), "approval_date": date(2027, 3, 1)}
+    result, _ = run(options={"requirements": [req]}, **dates)
+    assert [s.scope_item_id for s in result.scope] == ["gear", "racking"]
+    assert "different milestones" not in (result.recommendation.review_hint or "")
+    assert any("arriving 2027-08-02" in r for r in result.recommendation.reasons)  # 30 wk ARO
+    options = {"requirements": [req], "include_spec_requirements": True}
+    result, _ = run(options=options)
+    assert [s.scope_item_id for s in result.scope] == ["gear", "racking", "2.2.6-a"]
+    assert cell(result, "vendor-a", "2.2.6-a").status is ScopeStatus.NOT_MENTIONED

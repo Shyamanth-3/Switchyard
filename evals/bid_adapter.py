@@ -13,6 +13,7 @@ from procurement_core.ingest.router import IngestError, parse_document
 from procurement_core.llm.client import LLMClient
 from procurement_core.schemas.common import ErrorDetail, Failure, Success
 from procurement_core.schemas.documents import DocumentType
+from procurement_core.schemas.service import LevelBidsRequest
 from procurement_core.specialists.bid_leveling.pipeline import level_bids
 
 TOTALS = {"cost_usd": 0.0, "cost_known": True, "input_tokens": 0, "output_tokens": 0}
@@ -41,7 +42,12 @@ def run_specialists(request: EvalInput) -> Success[Prediction] | Failure:
             return Failure(error=detail)
         documents.append((records[document_id], parsed))
     before = CountingLLM.requests
-    result = level_bids(documents, CountingLLM(), scope=request.scope)
+    leveling = LevelBidsRequest(
+        project_id=request.project_id,
+        bid_document_ids=request.bid_document_ids,
+        scope=request.scope,
+    )
+    result = level_bids(documents, CountingLLM(), leveling)
     if isinstance(result, Failure):
         return result
     comparison, _ = result

@@ -1,12 +1,11 @@
 """Bid leveling end to end: extract, check, level, recommend.
 
-Callable on its own. Commercial pass or fail comes only from validators; the user supplies
-every requirement they check against. Nothing is inferred.
+Callable on its own. Commercial pass or fail comes only from validators, against terms the
+request supplies. Nothing is inferred.
 """
 
 import time
 import uuid
-from datetime import date
 
 from procurement_core.llm.client import LLMClient
 from procurement_core.observability.tracing import new_trace_id
@@ -17,7 +16,6 @@ from procurement_core.schemas.bids import (
     LeveledComparison,
     ScopeItem,
     ScopeStatus,
-    UserPrice,
 )
 from procurement_core.schemas.common import (
     ActionItem,
@@ -26,11 +24,11 @@ from procurement_core.schemas.common import (
     Failure,
     ResultRef,
     RunStats,
-    StrictModel,
     Warning,
 )
 from procurement_core.schemas.documents import DocumentRecord, DocumentType, ParsedDocument
 from procurement_core.schemas.requirements import Requirement
+from procurement_core.schemas.service import LevelBidsRequest
 from procurement_core.validators.commercial import validate_price_validity, validate_term
 from procurement_core.validators.schedule import arrival_window
 
@@ -46,30 +44,24 @@ CLOCK = {
 }
 
 
-class CommercialTerms(StrictModel):
-    """What the buyer requires. Each check runs only when its value is given."""
-
-    needed_on: date | None = None  # price must hold through this date
-    freight_terms: str | None = None
-    payment_terms: str | None = None
-    order_date: date | None = None  # places ARO lead times on the calendar
-    submittal_approval: date | None = None  # places after-approval lead times on the calendar
-
-
 def level_bids(
     bid_documents: list[tuple[DocumentRecord, ParsedDocument]],
     llm: LLMClient,
+    request: LevelBidsRequest,
     *,
-    scope: list[ScopeItem] = (),
     requirements: list[Requirement] = (),
-    user_prices: list[UserPrice] = (),
-    terms: CommercialTerms | None = None,
+    include_spec_requirements: bool = False,
 ) -> tuple[LeveledComparison, list[Warning]] | Failure:
-    """Compare bids on the user's checklist plus the spec's feature and document requirements."""
+    """Compare bids on the request's scope checklist.
+
+    The spec's feature and document requirements join the scope only when asked for.
+    """
     started = time.monotonic()
     run_id, trace_id = uuid.uuid4().hex, new_trace_id()
-    terms = terms or CommercialTerms()
-    scope = derive_scope(list(scope), list(requirements))
+    scope = list(request.scope)
+    if include_spec_requirements:
+        scope = derive_scope(scope, list(requirements))
+    user_prices = request.user_prices
     if problem := _bad_input(bid_documents, scope, user_prices):
         return _fail(ErrorCode.INVALID_INPUT, problem, trace_id)
 
@@ -78,7 +70,7 @@ def level_bids(
     )
     if isinstance(extraction, Failure):
         return extraction
-    bids, concerns, notes = _check(extraction, terms)
+    bids, concerns, notes = _check(extraction, request)
     cells, totals = level(bids, scope, list(user_prices), extraction.unclear)
     if extraction.unread:
         concerns.append("bids not read: " + ", ".join(extraction.unread))
@@ -122,25 +114,25 @@ def _bad_input(documents, scope: list[ScopeItem], user_prices) -> str | None:
 
 
 def _check(
-    extraction: Extraction, terms: CommercialTerms
+    extraction: Extraction, terms: LevelBidsRequest
 ) -> tuple[list[Bid], list[str], list[str]]:
     """Run the commercial validators. Returns bids with review set, concerns and notes."""
     bids, concerns, notes = [], [], []
     for bid in extraction.bids:
         results = []
-        if terms.needed_on:
+        if terms.need_by_date:
             results.append(
                 (
                     "price validity",
                     validate_price_validity(
-                        bid.price_validity, extraction.bid_dates.get(bid.bid_id), terms.needed_on
+                        bid.price_validity, extraction.bid_dates.get(bid.bid_id), terms.need_by_date
                     ),
                 )
             )
-        if terms.freight_terms:
-            results.append(("freight terms", validate_term(terms.freight_terms, bid.freight_terms)))
-        if terms.payment_terms:
-            results.append(("payment terms", validate_term(terms.payment_terms, bid.payment_terms)))
+        if required := terms.required_freight_terms:
+            results.append(("freight terms", validate_term(required, bid.freight_terms)))
+        if required := terms.required_payment_terms:
+            results.append(("payment terms", validate_term(required, bid.payment_terms)))
         failed = [f"{name}: {r.outcome} ({r.reason})" for name, r in results if r.outcome != "pass"]
         notes += [
             f"{bid.vendor_name} {name}: {r.reason}" for name, r in results if r.outcome == "pass"
@@ -150,7 +142,7 @@ def _check(
             hint = "; ".join(filter(None, [bid.review_hint, *failed]))
             bid = bid.model_copy(update={"needs_human_review": True, "review_hint": hint})
         if lt := bid.lead_time:
-            window = arrival_window(lt, terms.order_date, terms.submittal_approval)
+            window = arrival_window(lt, terms.order_date, terms.approval_date)
             when = f", arriving {window[0]} to {window[1]}" if window else ""
             notes.append(
                 f"{bid.vendor_name} lead time: {lt.min_weeks:g}-{lt.max_weeks:g} weeks "
@@ -158,7 +150,7 @@ def _check(
             )
         bids.append(bid)
     clocks = {b.lead_time.clock_start for b in bids if b.lead_time}
-    dated = terms.order_date and terms.submittal_approval
+    dated = terms.order_date and terms.approval_date
     if len(clocks) > 1 and not dated:
         concerns.append(
             "lead times start from different milestones; give the order and submittal approval "
