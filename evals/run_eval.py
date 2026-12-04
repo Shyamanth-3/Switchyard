@@ -48,6 +48,18 @@ def score(expected: dict, predicted: dict, statuses: list[str], abstentions: set
     }
 
 
+def score_gaps(expected: dict, predicted: dict) -> dict:
+    """Unpriced-gap flags per bid cell. A missing cell counts as a miss, never as correct."""
+    gaps = {key for key, gap in expected.items() if gap}
+    flagged = {key for key, gap in predicted.items() if gap}
+    return {
+        "accuracy": ratio(sum(predicted.get(k) == v for k, v in expected.items()), len(expected)),
+        "precision": ratio(len(gaps & flagged), len(flagged)),
+        "recall": ratio(len(gaps & flagged), len(gaps)),
+        "expected_gaps": len(gaps),
+    }
+
+
 def unique_map(items, key, status) -> dict:
     result = {}
     for item in items:
@@ -60,6 +72,7 @@ def unique_map(items, key, status) -> dict:
 
 def evaluate(paths: list[Path], adapter) -> dict:
     expected, predicted, scope_expected, scope_predicted = {}, {}, {}, {}
+    gaps_expected, gaps_predicted = {}, {}
     citation_count = invented = requests = 0
     extraction = {}
     failures = []
@@ -70,6 +83,9 @@ def evaluate(paths: list[Path], adapter) -> dict:
         expected.update({(case_id, f.requirement_id): f.status for f in truth.compliance.findings})
         scope_expected.update(
             {(case_id, c.bid_id, c.scope_item_id): c.status for c in truth.comparison.cells}
+        )
+        gaps_expected.update(
+            {(case_id, c.bid_id, c.scope_item_id): c.unpriced_gap for c in truth.comparison.cells}
         )
         keys = truth.requirements.requirements
         extraction[case_id] = {"matched": 0, "missed": len(keys), "unscored": 0}
@@ -108,6 +124,9 @@ def evaluate(paths: list[Path], adapter) -> dict:
                 lambda c: c.status,
             )
         )
+        gaps_predicted.update(
+            {(case_id, c.bid_id, c.scope_item_id): c.unpriced_gap for c in result.cells}
+        )
         for evidence in collect_evidence(result):
             citation_count += 1
             invented += not verifies(evidence, reference)
@@ -117,6 +136,7 @@ def evaluate(paths: list[Path], adapter) -> dict:
             expected, predicted, list(FindingStatus), {"not_comparable", "insufficient_data"}
         ),
         "bid_scope": score(scope_expected, scope_predicted, list(ScopeStatus), {"unclear"}),
+        "bid_unpriced_gaps": score_gaps(gaps_expected, gaps_predicted),
         "invented_citation_rate": ratio(invented, citation_count),
         "invented_citations": invented,
         "citations_checked": citation_count,
