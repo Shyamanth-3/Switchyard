@@ -44,3 +44,9 @@ Sources are listed in [SOURCES.md](data/sources/SOURCES.md).
 
 - **Word files:** automatic paragraph numbers are lost. Numbers typed as text are kept.
 - **Excel files:** a currency symbol that comes only from cell formatting is lost. The amount is kept.
+- **Table labels without numbers:** a value under a word label such as "Mechanical" or
+  "Electrical" is not matched to that label.
+- **A row cut by a page break:** joined tables are linked across pages, but one row split in half
+  is not put back together.
+- **"AWG 102"-style values:** when a wire size and a number run together, ingest does not decide
+  which is which. A reviewer checks it.

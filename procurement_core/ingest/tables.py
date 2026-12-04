@@ -27,6 +27,58 @@ def mark_headers(cells: list[TableCell]) -> None:
         cell.is_header = cell.row < count
 
 
+CONNECTORS = {"for", "at", "and", "or", "of", "to", "with", "in", "by", "from", "per", "on"}
+
+
+def _continues(above: str, below: str) -> bool:
+    """True if `below` reads as the rest of the phrase that ends `above`."""
+    words = above.split()
+    return bool(words) and (
+        above.rstrip().endswith((",", "-"))
+        or words[-1].lower() in CONNECTORS
+        or below[:1].islower()
+    )
+
+
+def _ruled_between(above: TableCell, below: TableCell, rules) -> bool:
+    if not (above.bbox and below.bbox):
+        return False
+    top, end = above.bbox.y0 + 2, below.bbox.y1 - 2
+    x0, x1 = below.bbox.x0, below.bbox.x1
+    return any(top < y < end and lx0 < x1 and lx1 > x0 for y, lx0, lx1 in rules)
+
+
+def join_wrapped(cells: list[TableCell], rules: list[tuple[float, float, float]] = ()) -> None:
+    """Join a wrapped line to the cell above when no ruled line separates them.
+
+    A row holding a single non-empty cell, with no row label, right below a cell whose phrase
+    it continues ("..., for" / "0.5 seconds"), is moved into that cell. The row is left empty.
+    `rules` are the page's horizontal lines as (y, x0, x1).
+    """
+    at = {(c.row, c.col): c for c in cells}
+    for cell in sorted(cells, key=lambda c: (c.row, c.col)):
+        filled = [c for c in cells if c.row == cell.row and c.text.strip()]
+        above = at.get((cell.row - 1, cell.col))
+        if (
+            filled != [cell]
+            or cell.col == 0
+            or above is None
+            or not _continues(above.text, cell.text.strip())
+            or _ruled_between(above, cell, rules)
+        ):
+            continue
+        above.text = f"{above.text.rstrip()} {cell.text.strip()}"
+        above.footnote_markers = above.footnote_markers + cell.footnote_markers
+        if above.bbox and cell.bbox:
+            above.bbox = above.bbox.model_copy(
+                update={
+                    "x0": min(above.bbox.x0, cell.bbox.x0),
+                    "y1": max(above.bbox.y1, cell.bbox.y1),
+                }
+            )
+        cell.text, cell.footnote_markers = "", []
+
+
 def column_headers(table: ParsedTable, col: int) -> list[str]:
     """Header texts above a column, top first."""
     over = [
