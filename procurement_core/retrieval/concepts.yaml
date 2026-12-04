@@ -1,2 +1,15 @@
-# User-reviewed. Each entry: term, related term, relation, source.
+# User-reviewed. Terms that help search find the same idea under another name.
+#
+# Each entry (a relation works in both directions):
+#   - term: the first name
+#     related_term: the second name
+#     relation: equivalent              # same thing
+#               related_not_equivalent  # widens search only; never proves a match
+#     source: where this is stated (document, section or page)
+#
+# Proposed, NOT active until the user reviews it and moves it below:
+#   - term: short-circuit current rating
+#     related_term: short-time withstand
+#     relation: related_not_equivalent
+#     source: CONTEXT.md section 5 (Retrieval); still needs a technical source
 concepts: []
