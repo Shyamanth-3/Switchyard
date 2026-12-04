@@ -37,7 +37,10 @@ def verifies(evidence: Evidence, documents: dict[str, ParsedDocument]) -> bool:
             return False
     if evidence.table_ref:
         ref = evidence.table_ref
-        matches = [t for t in tables if t.table_id == ref.table_id and t.sheet == ref.sheet]
+        # A sheet name is the stable identity; parsers number tables differently.
+        matches = [
+            t for t in tables if (t.sheet == ref.sheet if ref.sheet else t.table_id == ref.table_id)
+        ]
         cells = [
             c
             for t in matches
