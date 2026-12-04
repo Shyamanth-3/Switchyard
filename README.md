@@ -60,6 +60,7 @@ The tools are `ingest_documents`, `extract_requirements`, `check_submittal_compl
 Submit inline text in either transport. Stdio also accepts paths on the server machine.
 For HTTP binary uploads, call `POST /documents/upload` and use the returned IDs.
 The package tool accepts registered IDs and runs requirements, compliance and bid leveling.
+On startup, Docling loads model weights. The first parse can wait for that initialization.
 
 Tool results include JSON `structuredContent` and a text copy for older clients. Request
 failures carry a code, retryability and a trace ID. `isError` is true for a Failure envelope.

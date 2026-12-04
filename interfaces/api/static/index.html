@@ -201,7 +201,7 @@ function render(data, warnings, filenames) {
     }
     for (const reason of recommendation.reasons) append(byId("bid-results"), "li", reason);
     byId("comparison").hidden = false;
-    downloads.push([data.comparison, "Download bid comparison"]);
+    downloads.push([data.comparison, "Download bid comparison"], [data, "Download package report"]);
   }
   byId("results").hidden = false;
   return addDownloads(downloads);

@@ -138,16 +138,16 @@ def bid_adapter(
         recommendation = AwardRecommendation(
             reasons=[hint], confidence=0, needs_human_review=True, review_hint=hint
         )
-    actions = []
-    if recommendation.needs_human_review:
-        actions.append(
-            ActionItem(
-                priority=1,
-                action="Review the award recommendation",
-                reason=recommendation.review_hint or recommendation.reasons[0],
-                result_refs=[ResultRef(target_type="award", target_id=fields["run_id"])],
-            )
-        )
+    action = ActionItem(
+        priority=1,
+        action=(
+            "Review the award recommendation"
+            if recommendation.needs_human_review
+            else "Consider the recommended bid"
+        ),
+        reason=recommendation.review_hint or recommendation.reasons[0],
+        result_refs=[ResultRef(target_type="award", target_id=fields["run_id"])],
+    )
     fields["stats"].latency_seconds = monotonic() - started
     return LeveledComparison(
         **fields,
@@ -156,5 +156,5 @@ def bid_adapter(
         cells=cells,
         totals=totals,
         recommendation=recommendation,
-        actions=actions,
+            actions=[action],
     ), warnings

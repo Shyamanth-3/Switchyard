@@ -221,7 +221,7 @@ class AppService:
                 )
                 published = True
             except IngestError as error:
-                return failure(error.code, str(error))
+                return failure(error.code, str(error).replace(destination.name, filename, 1))
             finally:
                 if not published:
                     for original in originals:
@@ -258,7 +258,9 @@ class AppService:
                 if parsed is None:
                     parsed, _, _ = parse_document(self._original(item), kind)
             except IngestError as error:
-                return failure(error.code, str(error))
+                return failure(
+                    error.code, str(error).replace(self._original(item).name, record.filename, 1)
+                )
             result.append((record, parsed))
         return result
 

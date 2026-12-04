@@ -1,9 +1,36 @@
+from threading import Event
+
+from anyio import fail_after, run
 from fastapi.testclient import TestClient
+from mcp import Client
 
 from interfaces.api.main import create_app
+from interfaces.mcp_server.server import create_server
 from procurement_core.ingest import cache
 from procurement_core.service import app_service
 from procurement_core.service.app_service import AppService
+
+
+def test_mcp_tool_discovery_during_model_warmup(tmp_path, monkeypatch):
+    entered, release = Event(), Event()
+    service = AppService(runs_dir=tmp_path / "runs", files_dir=tmp_path / "files")
+
+    def startup():
+        entered.set()
+        assert release.wait(10)
+
+    monkeypatch.setattr(service, "startup", startup)
+
+    async def discover():
+        with fail_after(5):
+            async with Client(create_server(service)) as client:
+                try:
+                    assert len((await client.list_tools()).tools) == 6
+                finally:
+                    release.set()
+        assert entered.is_set()
+
+    run(discover)
 
 
 def test_http_mcp_tools_and_envelopes(monkeypatch, tmp_path):

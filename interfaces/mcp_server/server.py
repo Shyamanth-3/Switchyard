@@ -3,6 +3,7 @@
 import argparse
 from contextlib import asynccontextmanager
 
+from anyio import create_task_group
 from anyio.to_thread import run_sync
 from mcp.server.mcpserver import MCPServer
 
@@ -16,9 +17,13 @@ def create_server(
 ) -> MCPServer:
     @asynccontextmanager
     async def lifespan(_server):
-        if warmup:
-            await run_sync(service.startup)
-        yield None
+        if not warmup:
+            yield None
+            return
+        # Clients can negotiate and discover tools while Docling loads local weights.
+        async with create_task_group() as tasks:
+            tasks.start_soon(run_sync, service.startup)
+            yield None
 
     server = MCPServer("Switchyard", lifespan=lifespan)
     register_tools(server, service, allow_paths=allow_paths)
