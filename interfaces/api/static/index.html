@@ -1,5 +1,250 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Switchyard</title></head>
-<body><p>The web page is not built yet.</p></body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switchyard · Package review</title>
+<style>
+  :root {
+    font: 16px/1.5 system-ui, sans-serif;
+    color: #172b29;
+    background: #f4f6f1;
+    --line: #d5ded5;
+    --accent: #194e40;
+  }
+  * { box-sizing: border-box; }
+  header { background: #17332e; color: #fff; }
+  .header-inner, main { width: min(1280px, calc(100% - 2rem)); margin-inline: auto; }
+  .header-inner { display: flex; justify-content: space-between; align-items: center; padding: .9rem 0; }
+  header a { color: #e0eee3; }
+  main { padding: 2.2rem 0 4rem; }
+  h1, h2 { font-family: Georgia, serif; font-weight: 500; line-height: 1.15; }
+  h1 { margin: 0 0 1.2rem; font-size: clamp(2rem, 5vw, 3.2rem); }
+  h2 { margin-top: 0; font-size: 1.65rem; }
+  h3 { margin-bottom: .2rem; }
+  form, .panel { background: #fff; border: 1px solid var(--line); padding: 1.15rem; margin-bottom: 1rem; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 1rem; }
+  label { display: block; font-weight: 600; }
+  input { display: block; width: 100%; margin-top: .4rem; padding: .6rem; border: 1px solid var(--line); font: inherit; }
+  input[type=file] { font-size: .86rem; }
+  small { display: block; color: #50605a; font-weight: 400; }
+  button {
+    border: 0; border-radius: 4px; background: var(--accent); color: #fff; padding: .65rem 1rem;
+    font: inherit; font-weight: 650; cursor: pointer;
+  }
+  button:disabled { opacity: .6; cursor: progress; }
+  a { color: var(--accent); text-underline-offset: .15em; }
+  #status { margin: 0; font-weight: 550; }
+  .controls { display: flex; align-items: baseline; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
+  .summary { border-top: 4px solid var(--accent); }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { padding: .68rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: #eef3ec; white-space: nowrap; }
+  td:nth-child(4), td:nth-child(5) { min-width: 180px; }
+  td:first-child { min-width: 108px; }
+  td p { margin: 0 0 .65rem; overflow-wrap: anywhere; }
+  .notice { color: #773d21; }
+</style>
+</head>
+<body>
+<header><div class="header-inner"><strong>Switchyard</strong><a href="/docs">API docs</a></div></header>
+<main>
+  <h1>Package review</h1>
+  <form id="review">
+    <div class="fields">
+      <label>Specification
+        <input id="spec" type="file" required accept=".pdf,.docx,.txt,.html,.htm">
+      </label>
+      <label>Submittals <small>Files from one vendor</small>
+        <input id="submittals" type="file" required multiple accept=".pdf,.docx,.txt,.xlsx,.csv,.html,.htm">
+      </label>
+      <label>Submittal vendor ID <small>Required when comparing bids</small>
+        <input id="vendor" type="text" autocomplete="off">
+      </label>
+      <label>Bids <small>Optional. Each file is treated as a separate bid.</small>
+        <input id="bids" type="file" multiple accept=".pdf,.docx,.txt,.xlsx,.csv,.html,.htm">
+      </label>
+    </div>
+    <div class="controls">
+      <button id="run">Run check</button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+  <div id="results" hidden>
+    <section class="panel summary">
+      <h2>What to do now</h2>
+      <ul id="actions"></ul>
+      <ul id="warnings" class="notice"></ul>
+      <ul id="downloads" hidden></ul>
+    </section>
+    <section class="panel">
+      <h2>Compliance findings</h2>
+      <p id="empty" hidden>No findings were returned. Check the warnings and review actions above.</p>
+      <div class="scroll" tabindex="0" aria-label="Compliance findings table">
+        <table>
+          <thead><tr>
+            <th scope="col">Requirement and status</th><th scope="col">Confidence</th>
+            <th scope="col">Decided by</th><th scope="col">Spec quote</th>
+            <th scope="col">Submittal quotes</th><th scope="col">Review hint</th>
+          </tr></thead>
+          <tbody id="findings"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="panel" id="comparison" hidden>
+      <h2>Bid comparison</h2>
+      <ul id="bid-results"></ul>
+    </section>
+  </div>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+
+function append(parent, tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  parent.append(node);
+  return node;
+}
+
+async function request(path, body) {
+  const form = body instanceof FormData;
+  const response = await fetch(path, {
+    method: "POST",
+    headers: form ? {} : {"Content-Type": "application/json"},
+    body: form ? body : JSON.stringify(body),
+  });
+  const result = await response.json();
+  if (!result.success) throw new Error(result.error.message);
+  return result;
+}
+
+async function upload(project, type, files, warnings, vendor = "") {
+  const form = new FormData();
+  form.set("project_id", project);
+  form.set("document_type", type);
+  if (vendor) form.set("vendor_id", vendor);
+  for (const file of files) form.append("files", file);
+  const result = await request("/documents/upload", form);
+  warnings.push(...result.warnings);
+  return result.data.documents.map(doc => doc.document_id);
+}
+
+function quote(cell, evidence, filenames) {
+  const location = [];
+  if (evidence.page) location.push("p. " + evidence.page);
+  const table = evidence.table_ref;
+  if (table) {
+    if (table.pages?.length > 1) location.push("pp. " + table.pages.join(", "));
+    if (table.sheet) location.push(table.sheet);
+    location.push("table " + table.table_id);
+    if (table.row != null) location.push("row " + table.row);
+    if (table.col != null) location.push("column " + table.col);
+  }
+  const paragraph = evidence.paragraph_ref;
+  if (paragraph) location.push(paragraph.section_number || "paragraph " + paragraph.paragraph_index);
+  const paragraphNode = append(cell, "p", "“" + evidence.quote + "”");
+  append(paragraphNode, "small", [filenames.get(evidence.document_id) || evidence.document_id, ...location].join(" · "));
+}
+
+async function addDownloads(reports) {
+  for (const [report, label] of reports) {
+    const path = "/runs/" + encodeURIComponent(report.run_id) + "/report.xlsx";
+    try {
+      if (!(await fetch(path, {method: "HEAD"})).ok) continue;
+      const link = append(append(byId("downloads"), "li", ""), "a", label);
+      link.href = path;
+      byId("downloads").hidden = false;
+    } catch {
+      continue;
+    }
+  }
+}
+
+function render(data, warnings, filenames) {
+  const reports = data.compliance || [data];
+  for (const action of data.actions) append(byId("actions"), "li", action.action + " — " + action.reason);
+  if (!data.actions.length) append(byId("actions"), "li", "No action items were returned.");
+  for (const warning of warnings) {
+    const source = filenames.get(warning.document_id);
+    append(byId("warnings"), "li", [source, warning.message].filter(Boolean).join(" — "));
+  }
+  const findings = reports.flatMap(report => report.findings);
+  for (const finding of findings) {
+    const row = append(byId("findings"), "tr", "");
+    append(row, "td", finding.requirement_id + " · " + finding.status.replaceAll("_", " "));
+    append(row, "td", new Intl.NumberFormat(undefined, {style: "percent", maximumFractionDigits: 1}).format(finding.confidence));
+    append(row, "td", finding.decided_by);
+    quote(append(row, "td", ""), finding.spec_evidence, filenames);
+    const submittal = append(row, "td", finding.submittal_evidence.length ? "" : "—");
+    for (const evidence of finding.submittal_evidence) quote(submittal, evidence, filenames);
+    append(row, "td", finding.review_hint || "—");
+  }
+  byId("empty").hidden = findings.length > 0;
+  const downloads = reports.map(report => [report, "Download compliance matrix"]);
+  if (data.comparison) {
+    const {bids, recommendation, totals, cells} = data.comparison;
+    const awarded = bids.find(bid => bid.bid_id === recommendation.recommended_bid_id);
+    if (awarded) {
+      append(byId("bid-results"), "li", "Recommended bid · " + awarded.vendor_name);
+    }
+    for (const bid of bids) {
+      const total = totals.find(item => item.bid_id === bid.bid_id);
+      const label = bid.document_ids.map(id => filenames.get(id) || id).join(", ");
+      const amount = total?.total ? total.total.amount + " " + total.total.currency : "Total unavailable";
+      append(byId("bid-results"), "li", [label, amount, bid.review_hint].filter(Boolean).join(" — "));
+    }
+    for (const cell of cells.filter(cell => cell.user_price)) {
+      const {amount, currency} = cell.user_price.price;
+      append(byId("bid-results"), "li", "User assumption · " + cell.scope_item_id + " · " + amount + " " + currency);
+    }
+    for (const reason of recommendation.reasons) append(byId("bid-results"), "li", reason);
+    byId("comparison").hidden = false;
+    downloads.push([data.comparison, "Download bid comparison"], [data, "Download package report"]);
+  }
+  byId("results").hidden = false;
+  return addDownloads(downloads);
+}
+
+byId("review").addEventListener("submit", async event => {
+  event.preventDefault();
+  const vendor = byId("vendor").value.trim();
+  if (byId("bids").files.length && !vendor) {
+    byId("status").textContent = "Enter the submittal vendor ID.";
+    byId("vendor").focus();
+    return;
+  }
+  byId("run").disabled = true;
+  for (const id of ["actions", "warnings", "downloads", "findings", "bid-results"]) byId(id).replaceChildren();
+  for (const id of ["results", "comparison", "downloads"]) byId(id).hidden = true;
+  byId("status").textContent = "Uploading and reading documents…";
+  try {
+    const project = (await request("/projects", {name: "Package review"})).data.project_id;
+    const names = new Map();
+    const warnings = [];
+    async function register(type, files, vendorId) {
+      if (!files.length) return [];
+      const ids = await upload(project, type, files, warnings, vendorId);
+      ids.forEach((id, index) => names.set(id, files[index].name));
+      return ids;
+    }
+    const [spec] = await register("spec", byId("spec").files);
+    const submittals = await register("submittal", byId("submittals").files, vendor);
+    const bids = await register("bid", byId("bids").files);
+    byId("status").textContent = "Checking the package…";
+    const result = bids.length ? await request("/workflow/review-package", {
+      project_id: project, spec_document_id: spec, bid_document_ids: bids,
+      submittals: [{vendor_id: vendor, document_ids: submittals}],
+    }) : await request("/compliance", {spec_document_id: spec, submittal_document_ids: submittals});
+    await render(result.data, [...warnings, ...result.warnings], names);
+    byId("status").textContent = result.data.status === "pending_review" ? "Human review pending." : "Check finished.";
+  } catch (error) {
+    byId("status").textContent = error.message;
+  } finally {
+    byId("run").disabled = false;
+  }
+});
+</script>
+</body>
 </html>

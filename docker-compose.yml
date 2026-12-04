@@ -1,2 +1,13 @@
-# Built by lane CX-5.
-services: {}
+services:
+  app:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - switchyard-data:/app/data
+
+volumes:
+  switchyard-data:
