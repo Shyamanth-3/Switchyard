@@ -430,7 +430,7 @@ ingest → extract_requirements → level_bids → [award] → check_compliance
 | `ingest_documents` | Upload or register files → document IDs (cached) |
 | `extract_requirements` | Spec document ID → requirements |
 | `check_submittal_compliance` | Spec + submittal IDs → findings |
-| `level_bids` | Bid IDs + scope → leveled comparison + recommendation |
+| `level_bids` | Bid IDs + scope, optionally need-by date, required freight and payment terms, order and approval dates → leveled comparison + recommendation |
 | `analyze_delivery_risk` | Items + schedule → ranked risk (conditional) |
 | `get_finding_evidence` | Finding ID → full evidence and page references |
 | `review_package` | Full workflow run → combined result + pending human reviews |

@@ -15,7 +15,7 @@ from procurement_core.schemas.documents import DocumentRecord, IngestItem, Table
 from procurement_core.schemas.findings import ComplianceFinding, ComplianceReport, ReviewDecision
 from procurement_core.schemas.requirements import Requirement, RequirementSet, StatedValue
 from procurement_core.schemas.risk import ArrivalForecast, Assumption, RiskItem
-from procurement_core.schemas.service import DraftEmail
+from procurement_core.schemas.service import DraftEmail, LevelBidsRequest
 from procurement_core.validators import base
 
 SPEC = {"document_id": "spec", "page": 3, "quote": "100 kA", "verified": True}
@@ -376,3 +376,19 @@ def test_email_is_always_a_draft():
 def test_validators_reexport_the_schema_type():
     result = base.ValidationResult(outcome="pass", reason="ok")
     assert result.outcome is base.ValidationOutcome.PASS
+
+
+def test_level_bids_terms_are_optional():
+    base_request = {"project_id": "p", "bid_document_ids": ["b"]}
+    assert LevelBidsRequest.model_validate(base_request).need_by_date is None
+    terms = {
+        "need_by_date": "2027-03-01",
+        "required_freight_terms": "FOB destination",
+        "required_payment_terms": "Net 30",
+        "order_date": "2027-01-04",
+        "approval_date": "2027-02-01",
+    }
+    request = LevelBidsRequest.model_validate(base_request | terms)
+    assert request.order_date == date(2027, 1, 4)
+    with pytest.raises(ValidationError):
+        LevelBidsRequest.model_validate(base_request | {"required_payment_terms": ""})

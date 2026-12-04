@@ -23,6 +23,12 @@ class LevelBidsRequest(StrictModel):
     spec_document_id: str | None = None
     scope: list[ScopeItem] = Field(default_factory=list)
     user_prices: list[UserPrice] = Field(default_factory=list)
+    # Commercial terms the buyer requires. Each check runs only when its value is given.
+    need_by_date: date | None = None  # the bid price must hold through this date
+    required_freight_terms: NonEmptyStr | None = None
+    required_payment_terms: NonEmptyStr | None = None
+    order_date: date | None = None  # places lead times counted from order on the calendar
+    approval_date: date | None = None  # places lead times counted from approval on the calendar
 
 
 class ReviewPackageRequest(StrictModel):
