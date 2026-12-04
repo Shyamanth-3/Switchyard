@@ -39,3 +39,8 @@ Neither has been tested with Switchyard yet.
 | `make api`, `make demo` | `uv run uvicorn --factory interfaces.api.main:create_app` | no |
 
 Sources are listed in [SOURCES.md](data/sources/SOURCES.md).
+
+## Known limitations
+
+- **Word files:** automatic paragraph numbers are lost. Numbers typed as text are kept.
+- **Excel files:** a currency symbol that comes only from cell formatting is lost. The amount is kept.

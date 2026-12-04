@@ -9,7 +9,7 @@ from procurement_core.schemas.documents import DocumentType, ParsedDocument
 
 from . import cache, docling_parser, pdf_parser, tabular, text_input
 
-PARSER_VERSION = f"ingest-4+pymupdf{pymupdf.VersionBind}+docling{docling_parser.DOCLING_VERSION}"
+PARSER_VERSION = f"ingest-5+pymupdf{pymupdf.VersionBind}+docling{docling_parser.DOCLING_VERSION}"
 TABULAR = {".csv", ".xlsx"}
 FLOW = {".docx", ".html", ".htm"}
 TEXT = {".txt"}

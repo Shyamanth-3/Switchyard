@@ -349,7 +349,11 @@ Route by document type and file format:
 
 **Footnote marks** are removed from text and recorded as a flag on the cell or block. Circled digits and Unicode superscripts are found by character; letters such as the `b` in `100b` only when the PDF sets them in raised type, because `100 a` may be a unit. Units code must never read a mark as a unit.
 
-**Several values in one cell** (`100 100 85`) stay as they are, with line breaks. Ingest does not split them. `table_ref` keeps the column headers. The voltage labels may instead be in another cell of the same row.
+**Several values in one cell** (`100 100 85`) stay as they are, with line breaks. Ingest does not split them. `tables.cell_values()` returns each value with its own `table_ref`, whose `column_headers` include conditions from another cell of the same row, such as `508VAC`. Values and conditions are paired only when there are equally many. Otherwise all the conditions are joined with ` | `, and a human must choose.
+
+**Tables split across pages** are linked by `continues_table_id`. Each part stays on its own page, and a part with no headers uses the earlier part's. Tables link when the second says "continued", or when they meet at the page edges with matching columns and headers.
+
+**OCR evidence** always needs human review.
 
 Load Docling models once per process, at API or MCP server startup, never per request.
 The parse cache key is unchanged. The config hash must include the route and the OCR setting.

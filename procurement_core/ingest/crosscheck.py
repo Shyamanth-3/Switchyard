@@ -7,7 +7,7 @@ from procurement_core.schemas.common import ErrorCode, Evidence, Warning
 from procurement_core.schemas.documents import ParsedPage, ParsedTable, TableCell
 
 from .normalize import normalize_text
-from .tables import column_headers, make_table_ref, row_label
+from .tables import column_headers, row_label
 
 
 def _same(a: str, b: str) -> bool:
@@ -95,6 +95,9 @@ def find_conflicts(evidence: Evidence, primary: ParsedPage, second: ParsedPage) 
     for c in cells:
         if conflict := _cell_conflict(table, c, second):
             where = f"table {table.table_id} row {c.row} column {c.col}"
-            full = make_table_ref(table, c.row, c.col).model_dump_json()
+            headers = ref.column_headers or column_headers(table, c.col)
+            full = ref.model_copy(
+                update={"row": c.row, "col": c.col, "column_headers": headers}
+            ).model_dump_json()
             out.append(warn(*conflict, where, full))
     return out

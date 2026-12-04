@@ -61,7 +61,8 @@ Paths are under `procurement_core/` unless they start with another top-level fol
   values and sources in `details` (keys in ARCHITECTURE.md section 7). It is never a `Failure`.
 - A requirement may inherit a basis value only from its own parent paragraph (e.g. 2.2.1(c) from
   2.2.1(a)), never another section. Validators treat an inherited value as stated.
-- Any finding with `used_ocr` evidence must set `needs_human_review`.
+- Any finding with `used_ocr` evidence must set `needs_human_review`. `verify_evidence` sets the
+  flag; the compliance lane enforces the review.
 - `TableRef.pages` lists every page a joined table spans, in order.
 - Actions reference finding IDs (or `result_refs`); they never carry evidence.
 - Outputs must show a `user_assumption` as "User assumption".

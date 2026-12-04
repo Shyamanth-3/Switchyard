@@ -8,9 +8,16 @@ from procurement_core.config import Settings
 from procurement_core.evidence.verify import quote_exists
 from procurement_core.ingest import cache, csi, docling_parser, pdf_parser, router
 from procurement_core.ingest.crosscheck import find_conflicts
-from procurement_core.ingest.tables import column_headers, mark_headers
+from procurement_core.ingest.tables import (
+    cell_values,
+    column_headers,
+    link_split_tables,
+    make_table_ref,
+    mark_headers,
+    table_pages,
+)
 from procurement_core.schemas.common import ErrorCode, Evidence
-from procurement_core.schemas.documents import DocumentType, ParsedPage, ParsedTable
+from procurement_core.schemas.documents import DocumentType, ParsedDocument, ParsedPage, ParsedTable
 
 ROOT = Path(__file__).resolve().parents[3]
 UFGS = ROOT / "data/sources/UFGS 26 23 00.pdf"
@@ -239,3 +246,118 @@ def test_second_opinion_is_cached_per_page(tmp_path, monkeypatch):
     for number in (1, 2, 1, 2):
         assert docling_parser.second_opinion(path, number).page == number
     assert calls == [1, 2]
+
+
+def as_document(*pages):
+    return ParsedDocument(
+        sha256="a" * 64, parser_version="1", parser_config_hash="c", pages=list(pages)
+    )
+
+
+@pytest.mark.parametrize(
+    ("case", "quote"), [("11-split-table", "100 kA"), ("16-compound", "65 kA")]
+)
+def test_split_table_cases(case, quote):
+    path = ROOT / "evals/dev" / case / "submittal.pdf"
+    document, _, _ = router.parse_document(path, DocumentType.SUBMITTAL)
+    first, second = (p.tables[0] for p in document.pages)
+    assert second.continues_table_id == first.table_id
+    assert table_pages(document, first) == table_pages(document, second) == [1, 2]
+    cell = next(c for c in first.cells if quote in c.text)
+    ref = make_table_ref(document, first, cell.row, cell.col)
+    assert ref.pages == [1, 2]
+    evidence = Evidence(document_id="d", page=1, table_ref=ref, quote=quote)
+    assert quote_exists(document, evidence)
+
+
+def edge_tables(title="", shift=0, top=60):
+    """Two pages: a table with headers ending page 1, and one without starting page 2."""
+
+    def part(page, rows, y0):
+        cells = [
+            {
+                "row": r,
+                "col": c,
+                "text": text,
+                "bbox": {"x0": x, "y0": y, "x1": x + 90, "y1": y + 20},
+            }
+            for r, row in enumerate(rows)
+            for c, text in enumerate(row)
+            for x, y in [(100 * c + (shift if page == 2 else 0), y0 + 20 * r)]
+        ]
+        box = {"x0": 0, "y0": y0, "x1": 190, "y1": y0 + 20 * len(rows)}
+        table = ParsedTable(table_id=f"p{page}", page=page, cells=cells, bbox=box)
+        mark_headers(table.cells)
+        return ParsedPage(page=page, normalized_text="", height=800, tables=[table])
+
+    first = part(1, [["", "480 V"], ["Bus", "65 kA"]], 700)
+    return [first, part(2, [["Main" + title, "85 kA"]], top)]
+
+
+@pytest.mark.parametrize(
+    ("changes", "linked"),
+    [
+        ({}, True),
+        ({"shift": 40}, False),
+        ({"top": 500}, False),
+        ({"top": 500, "title": " Table 1 continued"}, True),
+    ],
+)
+def test_split_table_link_rules(changes, linked):
+    pages = edge_tables(**changes)
+    link_split_tables(pages)
+    document = as_document(*pages)
+    second = pages[1].tables[0]
+    assert bool(second.continues_table_id) is linked
+    expected = ["480 V"] if linked else []
+    ref = make_table_ref(document, second, 0, 1)
+    assert ref.column_headers == expected
+    assert ref.pages == ([1, 2] if linked else [])
+
+
+def condition_table(label, value):
+    rows = [["", "", "L"], ["Short-circuit", label, value]]
+    cells = [
+        {"row": r, "col": c, "text": t} for r, row in enumerate(rows) for c, t in enumerate(row)
+    ]
+    table = ParsedTable(table_id="t", page=1, cells=cells)
+    mark_headers(table.cells)
+    return as_document(ParsedPage(page=1, normalized_text="", tables=[table])), table
+
+
+def test_each_value_gets_its_condition():
+    document, table = condition_table("254VAC\n508VAC\n635VAC", "100\n100\n85")
+    values = [(v, r.column_headers) for v, r in cell_values(document, table, 1, 2)]
+    assert values == [
+        ("100", ["L", "254VAC"]),
+        ("100", ["L", "508VAC"]),
+        ("85", ["L", "635VAC"]),
+    ]
+    joined = make_table_ref(document, table, 1, 2).column_headers
+    assert joined == ["L", "254VAC | 508VAC | 635VAC"]
+
+
+def test_unclear_condition_is_not_guessed():
+    document, table = condition_table("254V AC\n508V AC\n635V AC", "150\n85")
+    ((value, ref),) = cell_values(document, table, 1, 2)
+    assert value == "150\n85"
+    assert ref.column_headers == ["L", "254V AC | 508V AC | 635V AC"]
+    document, table = condition_table("operating\ncycles", "12,500")
+    assert make_table_ref(document, table, 1, 2).column_headers == ["L"]
+
+
+@pytest.mark.skipif(not SIEMENS.exists(), reason="run scripts/fetch_sources.py")
+def test_siemens_voltages():
+    with pymupdf.open(SIEMENS) as pdf:
+        tables = pdf_parser._tables(pdf[11], 12, pdf_parser.raised_marks(pdf[11]))
+    document = as_document(ParsedPage(page=12, normalized_text="", tables=tables))
+    big = next(t for t in tables if column_headers(t, 2)[0] == "Frame Size III")
+    small = next(t for t in tables if t is not big)
+
+    def read(table, row, col):
+        return [(v, r.column_headers[-1]) for v, r in cell_values(document, table, row, col)]
+
+    assert read(small, 3, 5) == [("100", "254VAC"), ("100", "508VAC"), ("85", "635VAC")]
+    assert read(big, 3, 2) == [("150", "254V AC"), ("150", "508V AC")]
+    assert read(big, 4, 2) == [("85", "635V AC")]
+    assert make_table_ref(document, small, 7, 2).column_headers == ["Frame Size II", "800"]
