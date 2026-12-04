@@ -18,7 +18,7 @@ from procurement_core.schemas.documents import (
 
 from . import csi, docling_parser
 from .normalize import CIRCLED, normalize_text, strip_footnotes, strip_marks
-from .tables import is_condition, link_split_tables, mark_headers
+from .tables import is_condition, join_wrapped, link_split_tables, mark_headers
 
 _MARK = re.compile(rf"^[a-z\d*\u2020\u2021{CIRCLED}]$")
 _POWER = re.compile(r"[x\u00d7*\u00b7]\s*10$")
@@ -102,7 +102,7 @@ def _tup(box: BBox) -> tuple[float, float, float, float]:
 
 
 def _tables(page: pymupdf.Page, number: int, marks: list[Mark]) -> list[ParsedTable]:
-    tables = []
+    tables, rules = [], horizontal_rules(page)
     for found in page.find_tables().tables:
         texts = found.extract()
         grid = [row.cells for row in found.rows]
@@ -127,6 +127,7 @@ def _tables(page: pymupdf.Page, number: int, marks: list[Mark]) -> list[ParsedTa
                     )
                 )
         cells = [part for c in cells for part in _split_conditions(page, c, cells)]
+        join_wrapped(cells, rules)
         mark_headers(cells)
         x0, y0, x1, y1 = found.bbox
         tables.append(
@@ -174,6 +175,21 @@ def _split_conditions(page: pymupdf.Page, cell: TableCell, cells: list[TableCell
     whole = "".join("".join(c.text.split()) for c in out)
     # If the words do not match the cell exactly, leave it alone.
     return out if whole == "".join(cell.text.split()) else [cell]
+
+
+def horizontal_rules(page: pymupdf.Page) -> list[tuple[float, float, float]]:
+    """Horizontal lines and rectangle edges on a page, as (y, x0, x1)."""
+    rules = []
+    for drawing in page.get_cdrawings():
+        for item in drawing["items"]:
+            if item[0] == "l":
+                (x0, y0), (x1, y1) = item[1], item[2]
+                if abs(y1 - y0) < 2:
+                    rules.append((y0, min(x0, x1), max(x0, x1)))
+            elif item[0] == "re":
+                x0, y0, x1, y1 = item[1]
+                rules += [(y0, x0, x1), (y1, x0, x1)]
+    return rules
 
 
 def has_grid(page: pymupdf.Page) -> bool:

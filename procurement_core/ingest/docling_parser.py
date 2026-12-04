@@ -1,5 +1,6 @@
 """Docling: scanned pages (OCR), Word and HTML files, and page-level second opinions."""
 
+import functools
 import threading
 from importlib.metadata import version
 from pathlib import Path
@@ -24,6 +25,7 @@ SECOND_OPINION_CONFIG = cache.config_hash(
 )
 # ponytail: one lock, so one parse at a time; PyMuPDF and Docling are not thread-safe.
 LOCK = threading.RLock()
+FLOW_TIMEOUT_SECONDS = 180
 _converters: dict[bool, object] = {}
 
 
@@ -154,10 +156,39 @@ def second_opinion(path: Path, page: int) -> ParsedPage:
         return parsed
 
 
+@functools.cache
+def flow_converter():
+    """Word and HTML need none of the PDF models, so this loads and downloads nothing."""
+    from docling.datamodel.base_models import InputFormat
+    from docling.document_converter import DocumentConverter
+
+    return DocumentConverter(allowed_formats=[InputFormat.DOCX, InputFormat.HTML])
+
+
+def convert_flow(path: Path):
+    """Convert a Word or HTML file, or raise TimeoutError after FLOW_TIMEOUT_SECONDS."""
+    out = {}
+
+    def work():
+        try:
+            out["result"] = flow_converter().convert(path)
+        except Exception as error:
+            out["error"] = error
+
+    # ponytail: a stuck thread cannot be killed; it is a daemon, so it never blocks exit.
+    worker = threading.Thread(target=work, daemon=True)
+    worker.start()
+    worker.join(FLOW_TIMEOUT_SECONDS)
+    if worker.is_alive():
+        raise TimeoutError(f"Word/HTML parsing took longer than {FLOW_TIMEOUT_SECONDS} s")
+    if "error" in out:
+        raise out["error"]
+    return out["result"]
+
+
 def parse_flow(path: Path, sha256: str, spec: bool, parser_version: str, config: str):
     """Parse a Word or HTML file, which has no pages."""
-    with LOCK:
-        result = get_converter(False).convert(path)
+    result = convert_flow(path)
     lines, tables = [], []
     for item, _level in result.document.iterate_items():
         if hasattr(item, "data") and hasattr(item.data, "table_cells"):

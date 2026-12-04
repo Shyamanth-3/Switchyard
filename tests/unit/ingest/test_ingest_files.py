@@ -1,3 +1,4 @@
+import threading
 from pathlib import Path
 
 import openpyxl
@@ -11,13 +12,20 @@ from procurement_core.ingest.crosscheck import find_conflicts
 from procurement_core.ingest.tables import (
     cell_values,
     column_headers,
+    join_wrapped,
     link_split_tables,
     make_table_ref,
     mark_headers,
     table_pages,
 )
 from procurement_core.schemas.common import ErrorCode, Evidence
-from procurement_core.schemas.documents import DocumentType, ParsedDocument, ParsedPage, ParsedTable
+from procurement_core.schemas.documents import (
+    DocumentType,
+    ParsedDocument,
+    ParsedPage,
+    ParsedTable,
+    TableCell,
+)
 
 ROOT = Path(__file__).resolve().parents[3]
 UFGS = ROOT / "data/sources/UFGS 26 23 00.pdf"
@@ -151,6 +159,23 @@ def test_word_spec(tmp_path):
     assert "hidden" not in " ".join(b.text for b in document.blocks)
 
 
+def test_word_timeout(tmp_path, monkeypatch):
+    stop = threading.Event()
+
+    class Stuck:
+        def convert(self, path):
+            stop.wait(5)
+
+    monkeypatch.setattr(docling_parser, "flow_converter", Stuck)
+    monkeypatch.setattr(docling_parser, "FLOW_TIMEOUT_SECONDS", 0.2)
+    (tmp_path / "s.docx").write_bytes(b"stuck")
+    with pytest.raises(router.IngestError) as raised:
+        router.parse_document(tmp_path / "s.docx", DocumentType.SPEC)
+    stop.set()
+    assert raised.value.code is ErrorCode.PARSE_FAILED
+    assert "longer than" in str(raised.value)
+
+
 def test_spreadsheets(tmp_path):
     book = openpyxl.Workbook()
     sheet = book.active
@@ -268,6 +293,53 @@ def test_split_table_cases(case, quote):
     assert ref.pages == [1, 2]
     evidence = Evidence(document_id="d", page=1, table_ref=ref, quote=quote)
     assert quote_exists(document, evidence)
+    withstand = next(c for c in second.cells if c.text.startswith("100 kA") and "for" in c.text)
+    assert withstand.text.endswith("60 Hz, for 0.5 seconds")
+    assert not any(c.text == "0.5 seconds" for c in second.cells)
+    ref = make_table_ref(document, second, withstand.row, withstand.col)
+    quote = "100 kA rms symmetrical at 480 V AC, 60 Hz, for 0.5 seconds"
+    assert quote_exists(document, Evidence(document_id="d", page=2, table_ref=ref, quote=quote))
+
+
+@pytest.mark.parametrize(
+    ("above", "below", "joined"),
+    [
+        ("100 kA at 480 V, for", "0.5 seconds", True),
+        ("Copper bus,", "tin plated", True),
+        ("Copper bus", "tin plated", True),
+        ("65 kA", "85 kA", False),
+        ("Provided.", "Optional", False),
+    ],
+)
+def test_join_wrapped(above, below, joined):
+    cells = [
+        TableCell(row=0, col=0, text="Rating"),
+        TableCell(row=0, col=1, text=above),
+        TableCell(row=1, col=0, text=""),
+        TableCell(row=1, col=1, text=below),
+    ]
+    join_wrapped(cells)
+    assert (cells[1].text == f"{above} {below}") is joined
+    assert (cells[3].text == "") is joined
+    labelled = [
+        TableCell(row=0, col=1, text=above),
+        TableCell(row=1, col=0, text="Next"),
+        TableCell(row=1, col=1, text=below),
+    ]
+    join_wrapped(labelled)
+    assert labelled[0].text == above
+
+
+def test_ruled_line_keeps_rows_apart():
+    box = {"x0": 100, "x1": 300}
+    cells = [
+        TableCell(row=0, col=1, text="100 kA, for", bbox=box | {"y0": 0, "y1": 14}),
+        TableCell(row=1, col=1, text="0.5 seconds", bbox=box | {"y0": 14, "y1": 28}),
+    ]
+    join_wrapped(cells, [(14.0, 0.0, 400.0)])
+    assert cells[1].text == "0.5 seconds"
+    join_wrapped(cells, [(-1.0, 0.0, 400.0), (30.0, 0.0, 400.0)])
+    assert cells[0].text == "100 kA, for 0.5 seconds"
 
 
 def edge_tables(title="", shift=0, top=60):
