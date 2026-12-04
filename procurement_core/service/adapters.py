@@ -28,7 +28,7 @@ from procurement_core.schemas.findings import (
 )
 from procurement_core.schemas.requirements import RequirementSet
 from procurement_core.schemas.service import LevelBidsRequest
-from procurement_core.specialists.bid_leveling.pipeline import CommercialTerms, level_bids
+from procurement_core.specialists.bid_leveling.pipeline import level_bids
 from procurement_core.specialists.compliance.pipeline import check_compliance
 
 ParsedInput = tuple[DocumentRecord, ParsedDocument]
@@ -106,19 +106,7 @@ def bid_adapter(
     fields = run_fields(started, [])
     warnings = []
     try:
-        return level_bids(
-            documents,
-            llm,
-            scope=request.scope,
-            user_prices=request.user_prices,
-            terms=CommercialTerms(
-                needed_on=request.need_by_date,
-                freight_terms=request.required_freight_terms,
-                payment_terms=request.required_payment_terms,
-                order_date=request.order_date,
-                submittal_approval=request.approval_date,
-            ),
-        )
+        return level_bids(documents, llm, request)
     except NotImplementedError:
         hint = "Bid leveling is unavailable. Compare the submitted bid terms manually."
         warnings.append(Warning(code=ErrorCode.INSUFFICIENT_EVIDENCE, message=hint))

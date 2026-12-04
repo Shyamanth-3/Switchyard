@@ -120,6 +120,10 @@ with a single app process.
   is not put back together.
 - **"AWG 102"-style values:** when a wire size and a number run together, ingest does not decide
   which is which. A reviewer checks it.
+- **Word/HTML timeout:** a Word or HTML parse stops waiting after 180 s, but the stuck parse keeps
+  running in the background until it finishes.
+- **Docling concurrency:** Word/HTML parsing runs outside the parser lock, so a timed-out parse can
+  overlap the next Docling parse, which is not thread-safe.
 
 ## Data and evaluation
 
